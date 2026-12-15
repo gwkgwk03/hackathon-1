@@ -3,39 +3,50 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CampusOne — Common Portal for All Campus Projects</title>
+  <title>CampusOne — Holiday Edition Common Portal</title>
   <style>
     :root {
-      --bg: #f8fafc;
+      --bg: #faf8f5;
       --surface: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #cbd5e1;
-      --blue: #1d4ed8;
-      --blue-soft: #eff6ff;
-      --teal: #0f766e;
-      --teal-soft: #f0fdfa;
-      --green: #15803d;
-      --green-soft: #dcfce7;
-      --radius: 12px;
+      --text: #16181d;
+      --muted: #4b5563;
+      --border: #e5dfd5;
+      --pine: #0f4c3a;
+      --pine-dark: #093528;
+      --pine-soft: #ecfdf5;
+      --crimson: #991b1b;
+      --crimson-dark: #7f1d1d;
+      --crimson-soft: #fef2f2;
+      --gold: #b45309;
+      --gold-soft: #fffbeb;
+      --radius: 14px;
+      --shadow: 0 10px 26px -12px rgba(15, 76, 58, 0.14);
     }
     *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-      background: var(--bg);
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 10% 8%, rgba(15, 76, 58, 0.05), transparent 36%),
+        radial-gradient(circle at 90% 10%, rgba(153, 27, 27, 0.05), transparent 36%);
       color: var(--text);
-      line-height: 1.55;
+      line-height: 1.58;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
-    a { color: var(--blue); text-decoration: none; }
+    a { color: var(--pine); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+    :focus-visible { outline: 3px solid #d97706; outline-offset: 2px; }
+    .ribbon {
+      height: 4px;
+      background: linear-gradient(90deg, var(--pine) 0%, #d97706 50%, var(--crimson) 100%);
+    }
     .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 1rem; }
     header {
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
       padding: 0.9rem 0;
     }
@@ -55,27 +66,62 @@
       color: var(--text);
     }
     .brand-badge {
-      padding: 0.25rem 0.6rem;
-      border-radius: 8px;
-      background: linear-gradient(135deg, var(--blue), var(--teal));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.1rem;
+      height: 2.1rem;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--pine), var(--crimson));
+      border: 1px solid rgba(217, 119, 6, 0.45);
       color: #ffffff;
-      font-size: 0.9rem;
     }
-    main { flex: 1; padding: 1.75rem 0 3rem; }
+    main { flex: 1; padding: 1.85rem 0 3rem; }
     .hero {
-      background: linear-gradient(135deg, var(--blue-soft) 0%, var(--teal-soft) 100%);
-      border: 1px solid #bfdbfe;
-      border-radius: var(--radius);
-      padding: 1.75rem;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0b3b2d 0%, #14532d 55%, #7f1d1d 100%);
+      color: #ffffff;
+      border: 1px solid rgba(253, 230, 138, 0.35);
+      border-radius: 18px;
+      padding: 2rem 1.8rem;
       margin-bottom: 1.5rem;
+      box-shadow: 0 18px 40px -18px rgba(15, 76, 58, 0.45);
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(2px 2px at 14% 22%, rgba(255, 255, 255, 0.65) 50%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 36% 72%, rgba(253, 230, 138, 0.6) 50%, transparent 100%),
+        radial-gradient(2px 2px at 56% 28%, rgba(255, 255, 255, 0.55) 50%, transparent 100%),
+        radial-gradient(3px 3px at 78% 70%, rgba(255, 255, 255, 0.5) 50%, transparent 100%),
+        radial-gradient(2px 2px at 90% 25%, rgba(253, 230, 138, 0.65) 50%, transparent 100%);
+      pointer-events: none;
+    }
+    .hero-inner { position: relative; z-index: 1; }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(253, 230, 138, 0.55);
+      color: #fef3c7;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
     }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 1.35rem;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      box-shadow: var(--shadow);
+      transition: transform 0.18s ease;
     }
+    article.card:hover { transform: translateY(-2px); }
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -84,33 +130,33 @@
     }
     .badge {
       display: inline-block;
-      padding: 0.2rem 0.65rem;
+      padding: 0.22rem 0.65rem;
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 600;
       border: 1px solid transparent;
     }
-    .badge-blue { background: var(--blue-soft); color: #1e40af; border-color: #bfdbfe; }
-    .badge-teal { background: var(--teal-soft); color: var(--teal); border-color: #99f6e4; }
-    .badge-green { background: var(--green-soft); color: var(--green); border-color: #bbf7d0; }
+    .badge-pine { background: var(--pine-soft); color: var(--pine); border-color: #a7f3d0; }
+    .badge-crimson { background: var(--crimson-soft); color: var(--crimson); border-color: #fecaca; }
+    .badge-gold { background: var(--gold-soft); color: #92400e; border-color: #fde68a; }
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       padding: 0.55rem 1rem;
-      border-radius: 8px;
+      border-radius: 9px;
       font-weight: 600;
       font-size: 0.92rem;
       border: 1px solid transparent;
       cursor: pointer;
     }
     .btn:hover { text-decoration: none; }
-    .btn-primary { background: var(--blue); color: #ffffff; }
-    .btn-teal { background: var(--teal); color: #ffffff; }
-    .btn-green { background: var(--green); color: #ffffff; }
+    .btn-pine { background: var(--pine); color: #ffffff; }
+    .btn-crimson { background: var(--crimson); color: #ffffff; }
+    .btn-gold { background: linear-gradient(135deg, #d97706, #b45309); color: #ffffff; }
     .btn-secondary { background: #ffffff; color: var(--text); border-color: var(--border); }
     .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
-    code { background: #f1f5f9; padding: 0.12rem 0.38rem; border-radius: 5px; font-size: 0.88em; }
+    code { background: #f5f2ec; padding: 0.12rem 0.38rem; border-radius: 5px; font-size: 0.88em; }
     ul { padding-left: 1.15rem; color: var(--muted); font-size: 0.92rem; }
     footer {
       background: var(--surface);
@@ -125,38 +171,43 @@
   </style>
 </head>
 <body>
+  <div class="ribbon" aria-hidden="true"></div>
   <header>
     <div class="container header-inner">
       <div class="brand">
-        <span class="brand-badge">C1</span>
-        <span>CampusOne — Common Landing Page</span>
+        <span class="brand-badge" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M4.93 4.93l14.14 14.14M2 12h20M4.93 19.07L19.07 4.93"/></svg>
+        </span>
+        <span>CampusOne — Holiday Edition</span>
       </div>
       <div class="actions" style="margin-top:0;">
-        <a class="btn btn-primary" data-service="app" href="/">Open Unified App</a>
+        <a class="btn btn-pine" data-service="app" href="/">Open Unified Portal</a>
       </div>
     </div>
   </header>
 
   <main class="container">
     <section class="hero">
-      <span class="badge badge-blue">One Common Portal · Three Campus Solutions</span>
-      <h1 style="margin:0.5rem 0 0.4rem;">Solving Everyday Campus Problems Together</h1>
-      <p style="margin:0; max-width:780px; color:var(--muted);">
-        Choose either the <strong>Unified CampusOne App</strong> (all three modules in one login)
-        or open each <strong>Standalone Project</strong> directly on its mounted path.
-      </p>
-      <div class="actions">
-        <a class="btn btn-primary" data-service="app" href="/">Unified CampusOne</a>
-        <a class="btn btn-secondary" data-service="campusfix" href="/campusfix/">CampusFix</a>
-        <a class="btn btn-secondary" data-service="campusbus" href="/campusbus-kerala/">CampusBus Kerala</a>
-        <a class="btn btn-secondary" data-service="skills" href="/campus-skill-exchange/">Skill Exchange</a>
+      <div class="hero-inner">
+        <span class="hero-pill">Winter &amp; Christmas Edition 2026 · Common Campus Portal</span>
+        <h1 style="margin:0.55rem 0 0.4rem;">Solving Everyday Campus Problems Together</h1>
+        <p style="margin:0; max-width:780px; color:rgba(255,255,255,0.9);">
+          Choose either the <strong>Unified CampusOne App</strong> (all three modules in one login)
+          or open each <strong>Standalone Project</strong> directly on its mounted path.
+        </p>
+        <div class="actions">
+          <a class="btn btn-gold" data-service="app" href="/">Unified CampusOne</a>
+          <a class="btn btn-secondary" data-service="campusfix" href="/campusfix/">CampusFix</a>
+          <a class="btn btn-secondary" data-service="campusbus" href="/campusbus-kerala/">CampusBus Kerala</a>
+          <a class="btn btn-secondary" data-service="skills" href="/campus-skill-exchange/">Skill Exchange</a>
+        </div>
       </div>
     </section>
 
     <div class="grid-3">
-      <article class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+      <article class="card" style="display:flex; flex-direction:column; justify-content:space-between; border-top:3px solid var(--crimson);">
         <div>
-          <span class="badge badge-blue">Project 1 · Facilities</span>
+          <span class="badge badge-crimson">Project 1 · Facilities</span>
           <h2 style="margin:0.55rem 0 0.3rem;">CampusFix</h2>
           <p>Report and manage electrical, water, internet, lab, and classroom problems with server-enforced RBAC.</p>
           <ul>
@@ -166,14 +217,14 @@
           </ul>
         </div>
         <div class="actions">
-          <a class="btn btn-primary" data-service="campusfix" href="/campusfix/">Launch Standalone</a>
+          <a class="btn btn-crimson" data-service="campusfix" href="/campusfix/">Launch Standalone</a>
           <a class="btn btn-secondary" data-service="app-fix" href="/fix/">Unified (/fix)</a>
         </div>
       </article>
 
-      <article class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+      <article class="card" style="display:flex; flex-direction:column; justify-content:space-between; border-top:3px solid var(--pine);">
         <div>
-          <span class="badge badge-teal">Project 2 · Transport</span>
+          <span class="badge badge-pine">Project 2 · Transport</span>
           <h2 style="margin:0.55rem 0 0.3rem;">CampusBus Kerala</h2>
           <p><em>"Your Route. Your Bus. Your Time."</em> Search KSRTC, private stage carriage, and college bus routes.</p>
           <ul>
@@ -183,14 +234,14 @@
           </ul>
         </div>
         <div class="actions">
-          <a class="btn btn-teal" data-service="campusbus" href="/campusbus-kerala/">Launch Standalone</a>
+          <a class="btn btn-pine" data-service="campusbus" href="/campusbus-kerala/">Launch Standalone</a>
           <a class="btn btn-secondary" data-service="app-bus" href="/bus/">Unified (/bus)</a>
         </div>
       </article>
 
-      <article class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+      <article class="card" style="display:flex; flex-direction:column; justify-content:space-between; border-top:3px solid var(--gold);">
         <div>
-          <span class="badge badge-green">Project 3 · Peer Learning</span>
+          <span class="badge badge-gold">Project 3 · Peer Learning</span>
           <h2 style="margin:0.55rem 0 0.3rem;">Campus Skill Exchange</h2>
           <p>Free peer-to-peer skill sharing across year groups—ask for help without needing to offer a skill in return.</p>
           <ul>
@@ -200,18 +251,18 @@
           </ul>
         </div>
         <div class="actions">
-          <a class="btn btn-green" data-service="skills" href="/campus-skill-exchange/">Launch Standalone</a>
+          <a class="btn btn-gold" data-service="skills" href="/campus-skill-exchange/">Launch Standalone</a>
           <a class="btn btn-secondary" data-service="app-skills" href="/skills/">Unified (/skills)</a>
         </div>
       </article>
     </div>
 
     <div class="card">
-      <h2 style="margin-top:0;">How to Start All Projects in One Command</h2>
+      <h2 style="margin-top:0;">How to Start Locally in One Command</h2>
       <p>Run the launcher script from the project folder in PowerShell:</p>
-      <pre style="background:#f1f5f9; padding:0.75rem 1rem; border-radius:8px; overflow-x:auto;"><code>.\start_all.ps1</code></pre>
+      <pre style="background:#f5f2ec; padding:0.75rem 1rem; border-radius:8px; overflow-x:auto;"><code>.\start_all.ps1</code></pre>
       <p style="margin-bottom:0; color:var(--muted);">
-        This starts the unified hub on <code>:5000</code> along with CampusBus Kerala (<code>:5001</code>),
+        Starts the unified hub on <code>:5000</code> alongside CampusBus Kerala (<code>:5001</code>),
         Campus Skill Exchange (<code>:5002</code>), and CampusFix (<code>:5003</code>).
       </p>
     </div>
@@ -219,7 +270,7 @@
 
   <footer>
     <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
-      <span><strong>CampusOne</strong> — Common Portal for CampusFix, CampusBus Kerala &amp; Campus Skill Exchange.</span>
+      <span><strong>CampusOne</strong> — Holiday Edition · CampusFix, CampusBus Kerala &amp; Campus Skill Exchange.</span>
       <span>Built with Python, Flask, SQLite &amp; Zero Paid APIs.</span>
     </div>
   </footer>

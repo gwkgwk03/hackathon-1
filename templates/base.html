@@ -3,17 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}CampusOne{% endblock %} — Unified Campus Companion</title>
+  <title>{% block title %}CampusOne{% endblock %} — Winter Campus Companion</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   {% block head_extra %}{% endblock %}
 </head>
 <body>
+  <div class="festive-ribbon" aria-hidden="true"></div>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <header class="site-header">
     <div class="container nav-bar">
       <a class="brand" href="{{ url_for('hub.index') }}">
-        <span class="brand-mark" aria-hidden="true">C1</span>
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4.93 4.93l14.14 14.14M2 12h20M4.93 19.07L19.07 4.93"/></svg>
+        </span>
         <span>CampusOne</span>
       </a>
 
@@ -70,7 +73,7 @@
 
   <footer class="site-footer">
     <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
-      <span><strong>CampusOne</strong> — Prototype solving Facility Issues, Campus Transport &amp; Peer Skill Sharing.</span>
+      <span><strong>CampusOne</strong> — Holiday Edition · Facility Issues, Campus Transport &amp; Peer Skill Sharing.</span>
       <span>Built with free local tools · Zero paid APIs · Sample data clearly marked as DEMO DATA.</span>
     </div>
   </footer>

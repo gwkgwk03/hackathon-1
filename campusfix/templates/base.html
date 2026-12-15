@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
+  <div class="festive-ribbon" aria-hidden="true"></div>
   <header class="site-header">
     <div class="container nav-bar">
       <a class="brand" href="{{ url_for('dashboard') if g.user else url_for('login') }}">
