@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Staff Workspace — CampusFix{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Staff Workspace — {{ g.user['department'] or 'Assigned Queue' }}</h1>
+    <p class="subtitle">Viewing only complaints assigned to your department or directly to you.</p>
+  </div>
+</div>
+
+<div class="card">
+  <form method="get" action="{{ url_for('campusfix.staff_workspace') }}" class="actions-row">
+    <label for="st-filter" style="margin-bottom:0;">Filter by Status:</label>
+    <select id="st-filter" name="status" style="width:auto;">
+      <option value="">All Assigned</option>
+      {% for st in statuses %}
+        <option value="{{ st }}" {% if q_status == st %}selected{% endif %}>{{ st }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('campusfix.staff_workspace') }}">Reset</a>
+  </form>
+</div>
+
+{% if complaints %}
+  <div class="card table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Ref ID</th>
+          <th>Issue &amp; Location</th>
+          <th>Submitted By</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in complaints %}
+          <tr>
+            <td><code>{{ c['reference_id'] }}</code></td>
+            <td><strong>{{ c['title'] }}</strong><br><span class="help-text">{{ c['location'] }}</span></td>
+            <td>{{ c['submitter_name'] }}</td>
+            <td>
+              <span class="badge {% if c['priority'] == 'High' %}badge-red{% elif c['priority'] == 'Medium' %}badge-amber{% else %}badge-gray{% endif %}">
+                {{ c['priority'] }}
+              </span>
+            </td>
+            <td><span class="badge badge-blue">{{ c['status'] }}</span></td>
+            <td><a class="btn btn-primary btn-sm" href="{{ url_for('campusfix.detail', reference_id=c['reference_id']) }}">Open &amp; Update</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">
+    <h3>No complaints in your department queue</h3>
+    <p>Complaints assigned to {{ g.user['department'] }} will appear here.</p>
+  </div>
+{% endif %}
+{% endblock %}

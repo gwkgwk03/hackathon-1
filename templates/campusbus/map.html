@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Interactive Route Map — CampusBus Kerala{% endblock %}
+
+{% block head_extra %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Interactive Bus Route Map</h1>
+    <p class="subtitle">Routes with stored stop coordinates appear on the OpenStreetMap view below.</p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('campusbus.home') }}">Back to Search</a>
+</div>
+
+<div class="card">
+  {% if map_routes %}
+    <div id="all-routes-map" class="map-box" style="height:440px;" data-routes='{{ map_routes | tojson }}'></div>
+    <p class="help-text" style="margin-top:0.5rem;">
+      Map tiles &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors.
+      Lines connect stop coordinates directly.
+    </p>
+  {% else %}
+    <div class="empty-state">
+      <p>No routes currently have stop coordinates stored.</p>
+    </div>
+  {% endif %}
+</div>
+
+{% if list_only_routes %}
+  <div class="card">
+    <h2 style="margin-top:0;">Routes Shown Without Map Coordinates (List-Only)</h2>
+    <ul>
+      {% for r in list_only_routes %}
+        <li>
+          <a href="{{ url_for('campusbus.route_detail', route_id=r['route_id']) }}">
+            <strong>{{ r['route_name'] }}</strong>
+          </a> — {{ r['bus_name'] }} ({{ r['bus_category'] }})
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts_extra %}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="{{ url_for('static', filename='js/bus_map.js') }}"></script>
+{% endblock %}

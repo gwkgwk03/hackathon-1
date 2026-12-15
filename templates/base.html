@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}CampusOne{% endblock %} — Unified Campus Companion</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="{{ url_for('hub.index') }}">
+        <span class="brand-mark" aria-hidden="true">C1</span>
+        <span>CampusOne</span>
+      </a>
+
+      <button
+        id="nav-toggle-btn"
+        class="nav-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="nav-collapse"
+      >
+        Menu
+      </button>
+
+      <div id="nav-collapse" class="nav-collapse" style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap; flex:1; justify-content:space-between;">
+        <nav class="nav-links" aria-label="Main navigation">
+          <a class="nav-link {% if request.blueprint == 'hub' %}active{% endif %}" href="{{ url_for('hub.index') }}">Home</a>
+          <a class="nav-link {% if request.blueprint == 'campusfix' %}active{% endif %}" href="{{ url_for('campusfix.dashboard') }}">CampusFix</a>
+          <a class="nav-link {% if request.blueprint == 'campusbus' %}active{% endif %}" href="{{ url_for('campusbus.home') }}">CampusBus Kerala</a>
+          <a class="nav-link {% if request.blueprint == 'skill_exchange' %}active{% endif %}" href="{{ url_for('skill_exchange.explore') }}">Skill Exchange</a>
+        </nav>
+
+        <div class="nav-user">
+          {% if g.user %}
+            <span class="user-pill">
+              {{ g.user['name'] }} · {{ g.user['role'].title() }}
+              {% if g.user['department'] %}({{ g.user['department'] }}){% endif %}
+            </span>
+            <form class="inline-form" method="post" action="{{ url_for('auth.logout') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-secondary btn-sm">Log out</button>
+            </form>
+          {% else %}
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('auth.login') }}">Log in</a>
+            <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">Register</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category if category in ['success', 'warning', 'danger', 'info'] else 'info' }}" role="alert">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+      <span><strong>CampusOne</strong> — Prototype solving Facility Issues, Campus Transport &amp; Peer Skill Sharing.</span>
+      <span>Built with free local tools · Zero paid APIs · Sample data clearly marked as DEMO DATA.</span>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts_extra %}{% endblock %}
+</body>
+</html>

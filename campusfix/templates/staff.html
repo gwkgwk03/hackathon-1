@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Staff Workspace — CampusFix{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:1.25rem;">
+  <h1 style="margin:0 0 0.2rem;">Staff Workspace — {{ g.user['department'] }}</h1>
+  <p style="margin:0; color:var(--muted);">Complaints assigned to your department or directly to you.</p>
+</div>
+
+<div class="card">
+  <form method="get" action="{{ url_for('staff_workspace') }}" class="actions-row">
+    <label for="st-f" style="margin:0;">Status:</label>
+    <select id="st-f" name="status" style="width:auto;">
+      <option value="">All Assigned</option>
+      {% for s in statuses %}
+        <option value="{{ s }}" {% if q_status == s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('staff_workspace') }}">Reset</a>
+  </form>
+</div>
+
+{% if complaints %}
+  <div class="card table-wrap">
+    <table>
+      <thead>
+        <tr><th>Ref ID</th><th>Issue &amp; Location</th><th>Submitter</th><th>Priority</th><th>Status</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for c in complaints %}
+          <tr>
+            <td><code>{{ c['reference_id'] }}</code></td>
+            <td><strong>{{ c['title'] }}</strong><br><span class="help-text">{{ c['location'] }}</span></td>
+            <td>{{ c['submitter_name'] }}</td>
+            <td><span class="badge {% if c['priority'] == 'High' %}badge-red{% elif c['priority'] == 'Medium' %}badge-amber{% else %}badge-gray{% endif %}">{{ c['priority'] }}</span></td>
+            <td><span class="badge badge-blue">{{ c['status'] }}</span></td>
+            <td><a class="btn btn-primary btn-sm" href="{{ url_for('complaint_detail', reference_id=c['reference_id']) }}">Open &amp; Update</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state"><p>No complaints assigned to {{ g.user['department'] }} right now.</p></div>
+{% endif %}
+{% endblock %}

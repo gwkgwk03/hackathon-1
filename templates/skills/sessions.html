@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}My Sessions — Campus Skill Exchange{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>My Learning Sessions</h1>
+    <p class="subtitle">Manage requests, customize first-session plans, and optionally record brief feedback.</p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('skill_exchange.explore') }}">Explore More Peers</a>
+</div>
+
+{% if requests %}
+  {% for r in requests %}
+    <article class="card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap;">
+        <div>
+          <span class="badge {% if r['status'] == 'Completed' %}badge-green{% elif r['status'] == 'Accepted' %}badge-teal{% elif r['status'] == 'Cancelled' %}badge-red{% else %}badge-blue{% endif %}">
+            {{ r['status'] }}
+          </span>
+          <h2 style="margin:0.4rem 0 0.2rem;">{{ r['requested_skill'] }}</h2>
+          <p class="help-text" style="margin:0;">
+            Learner: <strong>{{ r['requester_name'] }}</strong> · Peer Helper: <strong>{{ r['mentor_name'] }}</strong>
+            {% if r['offered_skill'] %} · Optionally offered: {{ r['offered_skill'] }}{% endif %}
+          </p>
+        </div>
+
+        <div class="actions-row">
+          <a class="btn btn-secondary btn-sm" href="{{ url_for('skill_exchange.session_plan', req_id=r['request_id']) }}">Session Outline</a>
+
+          {% if g.user['user_id'] == r['mentor_user_id'] and r['status'] == 'Requested' %}
+            <form class="inline-form" method="post" action="{{ url_for('skill_exchange.update_request_status', req_id=r['request_id']) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" name="status" value="Accepted" class="btn btn-accent btn-sm">Accept</button>
+            </form>
+          {% endif %}
+
+          {% if r['status'] in ['Requested', 'Accepted'] %}
+            <form class="inline-form" method="post" action="{{ url_for('skill_exchange.update_request_status', req_id=r['request_id']) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" name="status" value="Completed" class="btn btn-primary btn-sm">Mark Completed</button>
+              <button type="submit" name="status" value="Cancelled" class="btn btn-danger btn-sm" data-confirm="Cancel this session request?">Cancel</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if r['match_reason'] %}
+        <p style="margin:0.6rem 0 0; font-size:0.9rem;"><strong>Match note:</strong> {{ r['match_reason'] }}</p>
+      {% endif %}
+      {% if r['message'] %}
+        <p style="margin:0.35rem 0 0; font-size:0.9rem;"><strong>Message:</strong> {{ r['message'] }}</p>
+      {% endif %}
+
+      {% if r['status'] == 'Completed' %}
+        <hr style="border:none; border-top:1px solid var(--border); margin:0.9rem 0;">
+        {% if r['my_feedback_id'] %}
+          <span class="badge badge-green">Session feedback recorded</span>
+        {% else %}
+          <form method="post" action="{{ url_for('skill_exchange.submit_feedback', req_id=r['request_id']) }}" class="form-grid" style="align-items:end;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="fb-happened-{{ r['request_id'] }}">Did the session happen?</label>
+              <select id="fb-happened-{{ r['request_id'] }}" name="did_happen">
+                <option value="1">Yes, it happened</option>
+                <option value="0">No, we could not meet</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="fb-note-{{ r['request_id'] }}">What could improve? (Reflection only — not proof of ability or safety)</label>
+              <input id="fb-note-{{ r['request_id'] }}" type="text" name="improvement_note" maxlength="400" placeholder="Optional reflection note">
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <button type="submit" class="btn btn-secondary btn-sm">Save Feedback</button>
+            </div>
+          </form>
+        {% endif %}
+      {% endif %}
+    </article>
+  {% endfor %}
+{% else %}
+  <div class="empty-state">
+    <h3>No learning sessions yet</h3>
+    <p>Explore peer listings and send a request—no skill swap is required.</p>
+    <a class="btn btn-primary" href="{{ url_for('skill_exchange.explore') }}">Browse Peer Skills</a>
+  </div>
+{% endif %}
+{% endblock %}

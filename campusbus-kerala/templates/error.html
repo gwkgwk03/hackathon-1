@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} {{ title }} — CampusBus Kerala{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:580px; margin:2rem auto;">
+  <span class="badge badge-red">HTTP {{ code }}</span>
+  <h1 style="margin-top:0.5rem;">{{ title }}</h1>
+  <p>{{ message }}</p>
+  <a class="btn btn-primary" href="{{ url_for('public.index') }}">Return to Home</a>
+</div>
+{% endblock %}

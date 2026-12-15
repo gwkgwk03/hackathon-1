@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Profile Editor — Campus Skill Exchange{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
+  <div>
+    <h1 style="margin:0 0 0.2rem;">{% if mode == 'new' %}Create Student Profile{% else %}Edit Your Profile{% endif %}</h1>
+    <p style="margin:0; color:var(--muted);">Use a display name and broad availability. You can leave "Can teach" blank if you only want to learn.</p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('explore') }}">Back to Explore</a>
+</div>
+
+<div class="card" style="background:var(--accent-soft); border-color:#bfdbfe;">
+  <h2 style="margin-top:0;">Local Demo Helper — Smart Tag Suggestions</h2>
+  <p class="help-text" style="margin-top:0;">
+    Uses transparent local keyword &amp; synonym rules (not a generative AI model). Review, edit, or remove any suggested tag before saving.
+  </p>
+  <div class="form-group">
+    <label for="skill-helper-input">Describe what you can help with or want to learn</label>
+    <input
+      id="skill-helper-input"
+      type="text"
+      placeholder="I can help with Canva posters and want to learn beginner Python."
+    >
+  </div>
+  <button
+    id="skill-suggest-btn"
+    type="button"
+    class="btn btn-accent btn-sm"
+    data-suggest-url="{{ url_for('suggest') }}"
+  >
+    Suggest Tags Locally
+  </button>
+  <div id="skill-suggest-preview" style="margin-top:0.75rem;"></div>
+</div>
+
+<div class="card">
+  {% if error %}
+    <div class="alert alert-danger" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('profile_editor', mode=mode) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action_mode" value="{{ 'new' if mode == 'new' else 'save' }}">
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="display-name">Display Name (First name or nickname)</label>
+        <input id="display-name" type="text" name="display_name" value="{{ form_data['display_name'] }}" required minlength="2" maxlength="60">
+        <span class="help-text">Do not include phone numbers, student IDs, or home addresses.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="year-group">Year Group</label>
+        <select id="year-group" name="year_group" required>
+          {% for yg in year_groups %}
+            <option value="{{ yg }}" {% if form_data['year_group'] == yg %}selected{% endif %}>{{ yg }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group full">
+        <label for="can-teach">Skills I Can Teach (Optional, comma-separated)</label>
+        <input id="can-teach" type="text" name="can_teach" value="{{ form_data['can_teach'] }}" placeholder="e.g. Poster Design, Public Speaking">
+        <div class="tag-list" aria-label="Quick add Can teach tags">
+          {% for sk in known_skills %}
+            <button type="button" class="tag tag-btn" data-add-tag-target="can-teach" data-tag-value="{{ sk }}">+ {{ sk }}</button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <label for="want-learn">Skills I Want to Learn (comma-separated)</label>
+        <input id="want-learn" type="text" name="want_to_learn" value="{{ form_data['want_to_learn'] }}" placeholder="e.g. Python, Git & GitHub">
+        <div class="tag-list" aria-label="Quick add Want to learn tags">
+          {% for sk in known_skills %}
+            <button type="button" class="tag tag-btn" data-add-tag-target="want-learn" data-tag-value="{{ sk }}">+ {{ sk }}</button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <label for="exp-notes">Self-Described Experience Level / Notes (Optional)</label>
+        <input id="exp-notes" type="text" name="experience_notes" value="{{ form_data['experience_notes'] }}" maxlength="200" placeholder="e.g. Beginner in Python; comfortable designing posters">
+      </div>
+
+      <div class="form-group">
+        <label for="broad-avail">Broad Availability</label>
+        <select id="broad-avail" name="broad_availability" required>
+          {% for av in availabilities %}
+            <option value="{{ av }}" {% if form_data['broad_availability'] == av %}selected{% endif %}>{{ av }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="pref-format">Preferred Session Format</label>
+        <select id="pref-format" name="preferred_format" required>
+          {% for fm in formats %}
+            <option value="{{ fm }}" {% if form_data['preferred_format'] == fm %}selected{% endif %}>{{ fm }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group full">
+        <label for="intro">Optional Introduction</label>
+        <textarea id="intro" name="intro" maxlength="400" placeholder="Share how you enjoy learning or helping peers.">{{ form_data['intro'] }}</textarea>
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <button type="submit" class="btn btn-primary">{% if mode == 'new' %}Create Profile{% else %}Save Changes{% endif %}</button>
+      <a class="btn btn-secondary" href="{{ url_for('explore') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

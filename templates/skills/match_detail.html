@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}{{ peer['display_name'] }} — Campus Skill Exchange{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    {% if peer['is_demo'] %}<span class="badge badge-gray">Demo Profile</span>{% endif %}
+    <h1 style="margin-top:0.3rem;">{{ peer['display_name'] }}</h1>
+    <p class="subtitle">{{ peer['year_group'] }} · {{ peer['broad_availability'] }} · {{ peer['preferred_format'] }}</p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('skill_exchange.explore') }}">Back to Explore</a>
+</div>
+
+<div class="grid-2" style="align-items:start;">
+  <div>
+    <div class="card">
+      <h2 style="margin-top:0;">Profile &amp; Match Explanation</h2>
+      <div class="alert alert-info" style="font-size:0.9rem;">
+        <strong>Self-Described Information:</strong> Skills and experience notes below are written by the student and are not verified by CampusOne or the college.
+      </div>
+
+      {% if peer['match_info'] %}
+        <p><strong>Suggestion Note:</strong> {{ peer['match_info']['explanation'] }}</p>
+      {% else %}
+        <p class="help-text">Log in and save a Skill Profile with your <em>Want to learn</em> tags to see personalized rule-based match explanations.</p>
+      {% endif %}
+
+      <p><strong>Can teach:</strong></p>
+      <div class="tag-list">
+        {% for t in peer['can_teach'] %}<span class="tag">{{ t }}</span>{% else %}<span class="help-text">None listed</span>{% endfor %}
+      </div>
+
+      <p style="margin-top:0.75rem;"><strong>Wants to learn:</strong></p>
+      <div class="tag-list">
+        {% for w in peer['want_to_learn'] %}<span class="tag">{{ w }}</span>{% else %}<span class="help-text">None listed</span>{% endfor %}
+      </div>
+
+      {% if peer['experience_notes'] %}
+        <p style="margin-top:0.75rem;"><strong>Self-described experience:</strong> {{ peer['experience_notes'] }}</p>
+      {% endif %}
+      {% if peer['intro'] %}
+        <p><strong>Introduction:</strong> {{ peer['intro'] }}</p>
+      {% endif %}
+    </div>
+
+    {% if g.user and g.user['user_id'] != peer['user_id'] %}
+      <div class="card">
+        <h3 style="margin-top:0;">Prototype Safety Control</h3>
+        <p class="help-text">Need to flag inappropriate content? This prototype logs a local report only without sending external messages.</p>
+        <form method="post" action="{{ url_for('skill_exchange.report_concern', profile_id=peer['profile_id']) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="form-group">
+            <label for="concern-reason">Report a concern</label>
+            <input id="concern-reason" type="text" name="reason" required minlength="5" maxlength="400" placeholder="Briefly describe the concern">
+          </div>
+          <button type="submit" class="btn btn-secondary btn-sm">Report a Concern</button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Request a Learning Session</h2>
+    <p class="help-text">
+      Participation is free. You do <strong>not</strong> need to offer a skill in return. Meet in a public campus spot (like the library) or online.
+    </p>
+
+    {% if g.user %}
+      {% if g.user['user_id'] == peer['user_id'] %}
+        <div class="alert alert-info">This is your own profile. <a href="{{ url_for('skill_exchange.profile') }}">Edit it here</a>.</div>
+      {% else %}
+        <form method="post" action="{{ url_for('skill_exchange.send_request', profile_id=peer['profile_id']) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="form-group">
+            <label for="req-skill">Skill You Want Help With</label>
+            <input
+              id="req-skill"
+              type="text"
+              name="requested_skill"
+              value="{{ peer['can_teach'][0] if peer['can_teach'] else '' }}"
+              required
+              maxlength="80"
+              placeholder="e.g. Python"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="req-offer">Skill You Optionally Offer in Return (Optional)</label>
+            <input id="req-offer" type="text" name="offered_skill" maxlength="80" placeholder="Leave blank if you just want to learn">
+          </div>
+
+          <div class="form-group">
+            <label for="req-msg">Short Note &amp; Preferred Public Campus Spot / Online</label>
+            <textarea id="req-msg" name="message" maxlength="400" placeholder="e.g. Hi! Could we review beginner Python loops in the library on Wednesday afternoon?"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Send Learning Request</button>
+        </form>
+      {% endif %}
+    {% else %}
+      <a class="btn btn-primary" href="{{ url_for('auth.login', next=request.path) }}">Log in to Request Learning Help</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

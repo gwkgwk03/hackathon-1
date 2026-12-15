@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+
+{% block content %}
+<div class="grid-2" style="align-items:start;">
+  <div class="card">
+    <h1 style="margin-top:0;">Log in to CampusOne</h1>
+    <p class="subtitle" style="margin-bottom:1rem;">Use your campus account or one of the prototype demo accounts.</p>
+
+    {% if error %}
+      <div class="alert alert-danger" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('auth.login', next=request.args.get('next', '')) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-group">
+        <label for="login-email">Email</label>
+        <input id="login-email" type="email" name="email" value="{{ email }}" required autocomplete="email">
+      </div>
+
+      <div class="form-group">
+        <label for="login-password">Password</label>
+        <input id="login-password" type="password" name="password" required autocomplete="current-password">
+      </div>
+
+      <div class="actions-row">
+        <button type="submit" class="btn btn-primary">Log in</button>
+        <a class="btn btn-secondary" href="{{ url_for('auth.register') }}">Create Student/Faculty Account</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="demo-banner">
+      <strong>DEMO DATA (Local Prototype Accounts Only):</strong> Click a button below to fill credentials, then click <em>Log in</em>.
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Role</th>
+            <th>Email</th>
+            <th>Fill</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Student</strong></td>
+            <td><code>asha.student@demo.campus</code></td>
+            <td><button type="button" class="btn btn-secondary btn-sm" data-demo-email="asha.student@demo.campus" data-demo-password="DemoUser!123">Fill</button></td>
+          </tr>
+          <tr>
+            <td><strong>Student 2</strong></td>
+            <td><code>rahul.student@demo.campus</code></td>
+            <td><button type="button" class="btn btn-secondary btn-sm" data-demo-email="rahul.student@demo.campus" data-demo-password="DemoUser!123">Fill</button></td>
+          </tr>
+          <tr>
+            <td><strong>Faculty</strong></td>
+            <td><code>meera.faculty@demo.campus</code></td>
+            <td><button type="button" class="btn btn-secondary btn-sm" data-demo-email="meera.faculty@demo.campus" data-demo-password="DemoUser!123">Fill</button></td>
+          </tr>
+          <tr>
+            <td><strong>Staff (Electrical)</strong></td>
+            <td><code>elec.staff@demo.campus</code></td>
+            <td><button type="button" class="btn btn-secondary btn-sm" data-demo-email="elec.staff@demo.campus" data-demo-password="DemoUser!123">Fill</button></td>
+          </tr>
+          <tr>
+            <td><strong>Staff (IT Support)</strong></td>
+            <td><code>it.staff@demo.campus</code></td>
+            <td><button type="button" class="btn btn-secondary btn-sm" data-demo-email="it.staff@demo.campus" data-demo-password="DemoUser!123">Fill</button></td>
+          </tr>
+          <tr>
+            <td><strong>Admin</strong></td>
+            <td><code>admin@demo.campus</code></td>
+            <td><button type="button" class="btn btn-secondary btn-sm" data-demo-email="admin@demo.campus" data-demo-password="DemoAdmin!123">Fill</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

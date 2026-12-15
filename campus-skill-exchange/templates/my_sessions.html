@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}My Sessions — Campus Skill Exchange{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
+  <div>
+    <h1 style="margin:0 0 0.2rem;">My Learning Sessions</h1>
+    <p style="margin:0; color:var(--muted);">
+      Active profile: <strong>{{ g.current_profile['display_name'] if g.current_profile else 'None' }}</strong>. Manage upcoming requests, session outlines, and post-session feedback.
+    </p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('explore') }}">Explore Peers</a>
+</div>
+
+<h2>Upcoming &amp; Open Requests</h2>
+{% if upcoming %}
+  {% for r in upcoming %}
+    <article class="card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem;">
+        <div>
+          <span class="badge {% if r['status'] == 'Accepted' %}badge-teal{% else %}badge-blue{% endif %}">{{ r['status'] }}</span>
+          <h3 style="margin:0.4rem 0 0.2rem;">{{ r['requested_skill'] }}</h3>
+          <p class="help-text" style="margin:0;">
+            Learner: <strong>{{ r['learner_name'] }}</strong> · Peer Helper: <strong>{{ r['peer_name'] }}</strong>
+            {% if r['offered_skill'] %} · Optionally offered: {{ r['offered_skill'] }}{% endif %}
+          </p>
+        </div>
+
+        <div class="actions-row">
+          <a class="btn btn-secondary btn-sm" href="{{ url_for('session_planner', req_id=r['request_id']) }}">Edit Session Outline</a>
+          <form method="post" action="{{ url_for('update_status', req_id=r['request_id']) }}" class="actions-row" style="margin:0;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% if r['status'] == 'Requested' %}
+              <button type="submit" name="status" value="Accepted" class="btn btn-accent btn-sm">Mark Accepted</button>
+            {% endif %}
+            <button type="submit" name="status" value="Completed" class="btn btn-primary btn-sm">Mark Completed</button>
+            <button type="submit" name="status" value="Cancelled" class="btn btn-danger btn-sm" data-confirm="Cancel this learning request?">Cancel</button>
+          </form>
+        </div>
+      </div>
+      {% if r['match_reason'] %}<p style="margin:0.6rem 0 0; font-size:0.9rem;"><strong>Match note:</strong> {{ r['match_reason'] }}</p>{% endif %}
+      {% if r['message'] %}<p style="margin:0.3rem 0 0; font-size:0.9rem;"><strong>Message:</strong> {{ r['message'] }}</p>{% endif %}
+    </article>
+  {% endfor %}
+{% else %}
+  <div class="empty-state" style="margin-bottom:1.5rem;">
+    <p>No upcoming requests right now. <a href="{{ url_for('explore') }}">Browse peer listings</a> to request help.</p>
+  </div>
+{% endif %}
+
+<h2>Past Sessions &amp; Feedback</h2>
+{% if past %}
+  {% for r in past %}
+    <article class="card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem;">
+        <div>
+          <span class="badge {% if r['status'] == 'Completed' %}badge-teal{% else %}badge-red{% endif %}">{{ r['status'] }}</span>
+          <h3 style="margin:0.4rem 0 0.2rem;">{{ r['requested_skill'] }}</h3>
+          <p class="help-text" style="margin:0;">Learner: {{ r['learner_name'] }} · Peer Helper: {{ r['peer_name'] }}</p>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('session_planner', req_id=r['request_id']) }}">View Session Outline</a>
+      </div>
+
+      {% if r['status'] == 'Completed' %}
+        <hr style="border:none; border-top:1px solid var(--border); margin:0.9rem 0;">
+        {% if r['did_happen'] is not none %}
+          <p style="margin:0;">
+            <strong>Feedback recorded:</strong>
+            Session happened? <strong>{{ 'Yes' if r['did_happen'] == 1 else 'No' }}</strong>.
+            {% if r['improvement_note'] %} Note: "{{ r['improvement_note'] }}"{% endif %}
+          </p>
+          <p class="help-text">Feedback is for personal reflection only and is not presented as proof of ability or safety.</p>
+        {% else %}
+          <form method="post" action="{{ url_for('submit_feedback', req_id=r['request_id']) }}" class="form-grid" style="align-items:end;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="fb-h-{{ r['request_id'] }}">Did the session happen?</label>
+              <select id="fb-h-{{ r['request_id'] }}" name="did_happen">
+                <option value="1">Yes, it happened</option>
+                <option value="0">No, we could not meet</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="fb-n-{{ r['request_id'] }}">What could improve? (Optional — not proof of ability or safety)</label>
+              <input id="fb-n-{{ r['request_id'] }}" type="text" name="improvement_note" maxlength="400" placeholder="Optional reflection note">
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <button type="submit" class="btn btn-primary btn-sm">Save Feedback</button>
+            </div>
+          </form>
+        {% endif %}
+      {% endif %}
+    </article>
+  {% endfor %}
+{% else %}
+  <div class="empty-state">
+    <p>No completed or cancelled sessions yet.</p>
+  </div>
+{% endif %}
+{% endblock %}

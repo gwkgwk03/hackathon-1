@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}My Skill Profile — Campus Skill Exchange{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>My Skill Exchange Profile</h1>
+    <p class="subtitle">Share broad availability and tags. You can list only Want to learn tags if you just need help.</p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('skill_exchange.explore') }}">Back to Explore</a>
+</div>
+
+<div class="card" style="background: var(--primary-soft); border-color: #bfdbfe;">
+  <h2 style="margin-top:0;">Local Smart Suggestions (Rule-Based Demo Helper)</h2>
+  <p class="help-text" style="margin-top:0;">
+    This optional local helper uses deterministic keyword rules (not a generative AI model) to extract skill tags.
+    Review, edit, or remove suggestions before saving. All fields below also work manually.
+  </p>
+  <div class="form-group">
+    <label for="skill-helper-input">Describe what you can help with or want to learn</label>
+    <input
+      id="skill-helper-input"
+      type="text"
+      placeholder="Example: I can help with Canva posters and want to learn beginner Python."
+    >
+  </div>
+  <button
+    id="skill-suggest-btn"
+    type="button"
+    class="btn btn-accent btn-sm"
+    data-suggest-url="{{ url_for('skill_exchange.suggest_tags') }}"
+  >
+    Suggest Tags Locally
+  </button>
+  <div id="skill-suggest-preview" style="margin-top:0.75rem;"></div>
+</div>
+
+<div class="card">
+  {% if error %}
+    <div class="alert alert-danger" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('skill_exchange.profile') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="sk-display">Public Display Name (First name or nickname)</label>
+        <input id="sk-display" type="text" name="display_name" value="{{ form_profile['display_name'] }}" required minlength="2" maxlength="60">
+        <span class="help-text">Never include your student ID, phone number, or home address.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="sk-year-ed">Year of Study</label>
+        <select id="sk-year-ed" name="year_group" required>
+          {% for yg in year_groups %}
+            <option value="{{ yg }}" {% if form_profile['year_group'] == yg %}selected{% endif %}>{{ yg }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group full">
+        <label for="sk-can-teach">Skills I Can Teach (comma-separated, optional)</label>
+        <input id="sk-can-teach" type="text" name="can_teach" value="{{ form_profile['can_teach'] }}" placeholder="e.g. Poster Design, Git & GitHub">
+        <span class="help-text">Common tags: {{ known_skills | join(', ') }}</span>
+      </div>
+
+      <div class="form-group full">
+        <label for="sk-want-learn">Skills I Want to Learn (comma-separated)</label>
+        <input id="sk-want-learn" type="text" name="want_to_learn" value="{{ form_profile['want_to_learn'] }}" placeholder="e.g. Python, SQL & Databases">
+      </div>
+
+      <div class="form-group full">
+        <label for="sk-exp-notes">Self-Described Experience Notes (Optional)</label>
+        <input id="sk-exp-notes" type="text" name="experience_notes" value="{{ form_profile['experience_notes'] }}" maxlength="200" placeholder="e.g. Complete beginner in Python; comfortable designing event posters">
+      </div>
+
+      <div class="form-group">
+        <label for="sk-avail-ed">Broad Availability</label>
+        <select id="sk-avail-ed" name="broad_availability" required>
+          {% for av in availabilities %}
+            <option value="{{ av }}" {% if form_profile['broad_availability'] == av %}selected{% endif %}>{{ av }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="sk-fmt-ed">Preferred Format</label>
+        <select id="sk-fmt-ed" name="preferred_format" required>
+          {% for fm in formats %}
+            <option value="{{ fm }}" {% if form_profile['preferred_format'] == fm %}selected{% endif %}>{{ fm }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group full">
+        <label for="sk-intro">Short Introduction (Optional)</label>
+        <textarea id="sk-intro" name="intro" maxlength="400" placeholder="Share how you like to learn or study together.">{{ form_profile['intro'] }}</textarea>
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <button type="submit" class="btn btn-primary">Save Skill Profile</button>
+      <a class="btn btn-secondary" href="{{ url_for('skill_exchange.explore') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+  <script src="{{ url_for('static', filename='js/skill_helper.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}About — CampusBus Kerala{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 820px; margin: 0 auto;">
+  <h1 style="margin-top:0;">About CampusBus Kerala</h1>
+  <p>
+    CampusBus Kerala helps students, day scholars, faculty members, and commuters find public KSRTC,
+    private stage carriage, and college bus routes in one easy-to-use platform.
+  </p>
+
+  <h2>Data Freshness &amp; Honesty</h2>
+  <ul>
+    <li><strong>Verified schedule:</strong> Checked against an official circular or operator record.</li>
+    <li><strong>Community submitted:</strong> Reported by commuters and awaiting administrator verification.</li>
+    <li><strong>Needs verification / Outdated information:</strong> Flagged for review; please verify locally.</li>
+    <li><strong>No fabricated live GPS:</strong> Stored timetables are shown clearly with their source and verification date.</li>
+  </ul>
+
+  <h2>Open Transport References</h2>
+  <ul>
+    <li>Kerala Motor Vehicles Department: https://mvd.kerala.gov.in/</li>
+    <li>Kerala KSRTC Swift: https://onlineksrtcswift.com/</li>
+    <li>Kochi Metro: https://kochimetro.org/</li>
+    <li>GTFS Specification: https://gtfs.org/</li>
+    <li>Leaflet.js &amp; OpenStreetMap</li>
+  </ul>
+  <a class="btn btn-primary" href="{{ url_for('public.index') }}">Search Bus Routes</a>
+</div>
+{% endblock %}

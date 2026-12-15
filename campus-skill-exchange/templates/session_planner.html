@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Session Planner — Campus Skill Exchange{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
+  <div>
+    <h1 style="margin:0 0 0.2rem;">First-Session Outline</h1>
+    <p style="margin:0; color:var(--muted);">
+      Topic: <strong>{{ req['requested_skill'] }}</strong> · Learner: {{ req['learner_name'] }} · Peer: {{ req['peer_name'] }} ({{ req['status'] }})
+    </p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('my_sessions') }}">Go to My Sessions</a>
+</div>
+
+<div class="card" style="max-width:760px;">
+  <div class="alert alert-info">
+    Every field below is editable before saving. Choose an appropriate public campus location (such as the library) or an online session.
+  </div>
+
+  <form method="post" action="{{ url_for('session_planner', req_id=req['request_id']) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-group">
+      <label for="plan-goal">Session Goal</label>
+      <input id="plan-goal" type="text" name="goal" value="{{ plan['goal'] if plan else '' }}" required minlength="5" maxlength="250">
+    </div>
+
+    <div class="form-group">
+      <label for="plan-s1">Step 1</label>
+      <input id="plan-s1" type="text" name="step1" value="{{ steps[0] }}" required maxlength="250">
+    </div>
+
+    <div class="form-group">
+      <label for="plan-s2">Step 2</label>
+      <input id="plan-s2" type="text" name="step2" value="{{ steps[1] }}" maxlength="250">
+    </div>
+
+    <div class="form-group">
+      <label for="plan-s3">Step 3</label>
+      <input id="plan-s3" type="text" name="step3" value="{{ steps[2] }}" maxlength="250">
+    </div>
+
+    <div class="form-group">
+      <label for="plan-mat">Optional Materials</label>
+      <input id="plan-mat" type="text" name="materials" value="{{ plan['materials'] if plan else '' }}" maxlength="250">
+    </div>
+
+    <div class="form-group">
+      <label for="plan-place">Suggested Public Campus Place or Online Setting</label>
+      <input id="plan-place" type="text" name="meeting_setting" value="{{ plan['meeting_setting'] if plan else '' }}" maxlength="160">
+    </div>
+
+    <div class="actions-row">
+      <button type="submit" class="btn btn-primary">Save Session Outline</button>
+      <a class="btn btn-secondary" href="{{ url_for('my_sessions') }}">Back to My Sessions</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

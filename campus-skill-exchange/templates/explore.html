@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Explore — Campus Skill Exchange{% endblock %}
+
+{% block content %}
+<section class="card hero">
+  <h1 style="margin:0 0 0.35rem;">Learn Together Across Campus — Completely Free</h1>
+  <p style="margin:0 0 0.9rem; max-width:760px;">
+    Connect with fellow students across all year groups who are happy to help you learn a skill.
+    <strong>You do not need to offer a skill in return</strong> to ask for help.
+  </p>
+  <div class="actions-row">
+    <a class="btn btn-primary btn-sm" href="{{ url_for('profile_editor') }}">Edit My Profile &amp; Try Tag Helper</a>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('profile_editor', mode='new') }}">Create My Own Profile</a>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('my_sessions') }}">View My Sessions</a>
+  </div>
+</section>
+
+<div class="demo-banner">
+  <strong>Privacy &amp; Demo Data Notice:</strong> Only display names, year groups, skills, and broad availability are stored—never phone numbers, student IDs, or addresses. Listings marked <em>Demo Data</em> are sample prototype entries.
+</div>
+
+<div class="card">
+  <form method="get" action="{{ url_for('explore') }}" class="form-grid">
+    <div class="form-group" style="margin-bottom:0;">
+      <label for="f-skill">Search by Skill or Keyword</label>
+      <input id="f-skill" type="text" name="skill" value="{{ filters['skill'] }}" placeholder="e.g. Python, Canva, Guitar, Excel">
+    </div>
+    <div class="form-group" style="margin-bottom:0;">
+      <label for="f-avail">Broad Availability</label>
+      <select id="f-avail" name="availability">
+        <option value="">Any Availability</option>
+        {% for av in availabilities %}
+          <option value="{{ av }}" {% if filters['availability'] == av %}selected{% endif %}>{{ av }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom:0;">
+      <label for="f-year">Year Group</label>
+      <select id="f-year" name="year_group">
+        <option value="">All Year Groups</option>
+        {% for yg in year_groups %}
+          <option value="{{ yg }}" {% if filters['year_group'] == yg %}selected{% endif %}>{{ yg }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom:0;">
+      <label for="f-fmt">Session Format</label>
+      <select id="f-fmt" name="format">
+        <option value="">Any Format</option>
+        {% for fm in formats %}
+          <option value="{{ fm }}" {% if filters['format'] == fm %}selected{% endif %}>{{ fm }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="actions-row" style="grid-column: 1 / -1;">
+      <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('explore') }}">Clear Filters</a>
+    </div>
+  </form>
+</div>
+
+{% if listings %}
+  <div class="grid-2">
+    {% for p in listings %}
+      <article class="card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; flex-wrap:wrap;">
+          <div>
+            <h2 style="margin:0;">{{ p['display_name'] }}</h2>
+            <p class="help-text" style="margin:0.1rem 0;">{{ p['year_group'] }} · {{ p['broad_availability'] }} · {{ p['preferred_format'] }}</p>
+          </div>
+          <div>
+            {% if p['is_demo'] %}<span class="badge badge-gray">Demo Data</span>{% endif %}
+            {% if p['match_info'] and p['match_info']['is_match'] %}
+              <span class="badge badge-teal">Suggested Match</span>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if p['match_info'] and p['match_info']['is_match'] %}
+          <div class="alert alert-success" style="margin:0.75rem 0; padding:0.55rem 0.75rem; font-size:0.88rem;">
+            <strong>Why this may fit:</strong> {{ p['match_info']['explanation'] }}
+          </div>
+        {% endif %}
+
+        {% if p['intro'] %}
+          <p style="margin:0.65rem 0;">{{ p['intro'] }}</p>
+        {% endif %}
+
+        <div>
+          <strong style="font-size:0.88rem;">Can teach:</strong>
+          <div class="tag-list">
+            {% for t in p['can_teach'] %}
+              <span class="tag">{{ t }}</span>
+            {% else %}
+              <span class="help-text">Here to learn right now (no teaching skills listed)</span>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div style="margin-top:0.5rem;">
+          <strong style="font-size:0.88rem;">Wants to learn:</strong>
+          <div class="tag-list">
+            {% for w in p['want_to_learn'] %}
+              <span class="tag">{{ w }}</span>
+            {% else %}
+              <span class="help-text">None listed</span>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="actions-row" style="margin-top:0.95rem;">
+          <a class="btn btn-primary btn-sm" href="{{ url_for('match_details', profile_id=p['profile_id']) }}">View Match Details &amp; Request</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <h3>No listings matched these filters</h3>
+    <p>Try broadening your availability, year group, or format filters—or add what you want to learn to your profile.</p>
+    <div class="actions-row" style="justify-content:center;">
+      <a class="btn btn-primary" href="{{ url_for('explore') }}">Show All Listings</a>
+      <a class="btn btn-secondary" href="{{ url_for('profile_editor') }}">Edit My Request Tags</a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

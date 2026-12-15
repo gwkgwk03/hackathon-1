@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}{{ route['route_name'] }} — CampusBus Kerala{% endblock %}
+
+{% block head_extra %}
+  {% if has_valid_map %}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
+  <div>
+    <span class="badge {% if route['bus_category'] == 'KSRTC / Public' %}badge-blue{% elif route['bus_category'] == 'Private' %}badge-amber{% else %}badge-teal{% endif %}">
+      {{ route['bus_category'] }}
+    </span>
+    <span class="badge {% if route['verification_status'] == 'Verified schedule' %}badge-green{% elif route['verification_status'] == 'Outdated information' %}badge-red{% else %}badge-amber{% endif %}">
+      {{ route['verification_status'] }}
+    </span>
+    {% if route['is_demo'] %}<span class="badge badge-gray">DEMO DATA</span>{% endif %}
+    <h1 style="margin:0.4rem 0 0.25rem;">{{ route['route_name'] }}</h1>
+    <p style="margin:0; color:var(--muted);">{{ route['operator_name'] }} · {{ route['bus_name'] }} · {{ route['source'] }} &rarr; {{ route['destination'] }}</p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('public.results') }}">Back to Results</a>
+</div>
+
+<div class="grid-2" style="align-items:start;">
+  <div class="card">
+    <h2 style="margin-top:0;">Bus Stops &amp; Scheduled Timings</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Stop</th>
+            <th>Departure</th>
+            <th>Arrival</th>
+            <th>Service Day</th>
+            <th>Source / Verified</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in stop_rows %}
+            <tr>
+              <td>{{ s['stop_order'] }}</td>
+              <td><strong>{{ s['stop_name'] }}</strong><br><span class="help-text">{{ s['district'] }}</span></td>
+              <td>{{ s['departure_time'] or '—' }}</td>
+              <td>{{ s['arrival_time'] or '—' }}</td>
+              <td>{{ s['service_day'] or '—' }}</td>
+              <td>
+                {{ s['source_name'] or '—' }}
+                {% if s['last_verified_date'] %}<br><span class="help-text">{{ s['last_verified_date'] }}</span>{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2 style="margin-top:0;">Route Map</h2>
+      {% if has_valid_map %}
+        <div id="route-map" class="map-box" data-points='{{ map_points | tojson }}'></div>
+        <p class="help-text" style="margin-top:0.5rem;">
+          Map tiles &copy; OpenStreetMap contributors. Dashed segments connect available stop coordinates directly.
+        </p>
+      {% else %}
+        <div class="alert alert-info" style="margin-bottom:0;">
+          <strong>List View Only:</strong> Geographical coordinates are unavailable for this route's stops, so no map positions are invented. Refer to the ordered stop list on the left.
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0;">Submit Delay or Route Update Note</h2>
+      <form method="post" action="{{ url_for('public.submit_report', route_id=route['route_id']) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+          <label for="rep_type">Update Type</label>
+          <select id="rep_type" name="report_type">
+            <option value="Delay">Delay</option>
+            <option value="Route Correction">Route Correction</option>
+            <option value="Service Change">Service Change</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="rep_name">Your Name (Optional)</label>
+          <input id="rep_name" type="text" name="reporter_name" placeholder="Commuter">
+        </div>
+        <div class="form-group">
+          <label for="rep_details">Details</label>
+          <textarea id="rep_details" name="details" required minlength="5" maxlength="400" placeholder="Share schedule correction or delay observation."></textarea>
+        </div>
+        <button type="submit" class="btn btn-green btn-sm">Submit Community Note</button>
+      </form>
+
+      {% if reports %}
+        <hr style="border:none; border-top:1px solid var(--border); margin:1rem 0;">
+        <h3 style="font-size:0.98rem; margin-bottom:0.4rem;">Recent Community Notes</h3>
+        {% for rep in reports %}
+          <p class="help-text" style="margin:0.35rem 0;">
+            <strong>{{ rep['report_type'] }}</strong> ({{ rep['status'] }}) — {{ rep['details'] }} <em>({{ rep['created_at'] }})</em>
+          </p>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+  {% if has_valid_map %}
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  {% endif %}
+{% endblock %}

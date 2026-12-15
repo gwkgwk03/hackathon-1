@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}CampusFix — My Complaints{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>CampusFix — My Complaints</h1>
+    <p class="subtitle">Track campus facility issues you reported and confirm once resolved.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('campusfix.submit') }}">+ Report New Issue</a>
+</div>
+
+<div class="card">
+  <form method="get" action="{{ url_for('campusfix.dashboard') }}" class="form-grid" style="align-items:end;">
+    <div class="form-group" style="margin-bottom:0;">
+      <label for="q-ref">Search by Reference ID</label>
+      <input id="q-ref" type="text" name="ref" value="{{ q_ref }}" placeholder="e.g. CF-2026-0001">
+    </div>
+    <div class="form-group" style="margin-bottom:0;">
+      <label for="q-status">Filter by Status</label>
+      <select id="q-status" name="status">
+        <option value="">All Statuses</option>
+        {% for st in statuses %}
+          <option value="{{ st }}" {% if q_status == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="actions-row" style="grid-column: 1 / -1;">
+      <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('campusfix.dashboard') }}">Reset</a>
+    </div>
+  </form>
+</div>
+
+{% if complaints %}
+  <div class="card table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Reference ID</th>
+          <th>Title &amp; Location</th>
+          <th>Category</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Department</th>
+          <th>Updated</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in complaints %}
+          <tr>
+            <td><strong><code>{{ c['reference_id'] }}</code></strong></td>
+            <td>
+              <strong>{{ c['title'] }}</strong><br>
+              <span class="help-text">{{ c['location'] }}</span>
+            </td>
+            <td>{{ c['category'] }}</td>
+            <td>
+              <span class="badge {% if c['priority'] == 'High' %}badge-red{% elif c['priority'] == 'Medium' %}badge-amber{% else %}badge-gray{% endif %}">
+                {{ c['priority'] }}
+              </span>
+            </td>
+            <td>
+              <span class="badge {% if c['status'] == 'Resolved' %}badge-green{% elif c['status'] == 'Rejected' %}badge-red{% elif c['status'] == 'In Progress' %}badge-blue{% elif c['status'] == 'Assigned' %}badge-teal{% else %}badge-gray{% endif %}">
+                {{ c['status'] }}
+              </span>
+              {% if c['status'] == 'Resolved' and not c['resolution_confirmed'] %}
+                <br><span class="help-text" style="color:var(--warning); font-weight:600;">Needs your confirmation</span>
+              {% endif %}
+            </td>
+            <td>{{ c['assigned_department'] or 'Pending assignment' }}</td>
+            <td>{{ c['updated_at'] }}</td>
+            <td><a class="btn btn-secondary btn-sm" href="{{ url_for('campusfix.detail', reference_id=c['reference_id']) }}">View</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">
+    <h3>No complaints found</h3>
+    <p>You have no matching complaints yet. Report a facility issue to receive a tracking reference ID.</p>
+    <a class="btn btn-primary" href="{{ url_for('campusfix.submit') }}">Submit First Complaint</a>
+  </div>
+{% endif %}
+{% endblock %}

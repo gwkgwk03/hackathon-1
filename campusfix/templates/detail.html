@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}{{ complaint['reference_id'] }} — CampusFix{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
+  <div>
+    <span class="badge badge-blue">{{ complaint['reference_id'] }}</span>
+    <h1 style="margin:0.35rem 0 0.2rem;">{{ complaint['title'] }}</h1>
+    <p style="margin:0; color:var(--muted);">Submitted by {{ complaint['submitter_name'] }} on {{ complaint['created_at'] }}</p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('dashboard') }}">Back</a>
+</div>
+
+<div class="grid-2" style="align-items:start;">
+  <div>
+    <div class="card">
+      <h2 style="margin-top:0;">Complaint Summary</h2>
+      <p><strong>Category:</strong> {{ complaint['category'] }}</p>
+      <p><strong>Location:</strong> {{ complaint['location'] }}</p>
+      <p>
+        <strong>Status:</strong>
+        <span class="badge {% if complaint['status'] == 'Resolved' %}badge-green{% elif complaint['status'] == 'Rejected' %}badge-red{% elif complaint['status'] == 'In Progress' %}badge-blue{% elif complaint['status'] == 'Assigned' %}badge-teal{% else %}badge-gray{% endif %}">{{ complaint['status'] }}</span>
+        {% if complaint['resolution_confirmed'] %}<span class="badge badge-green">Confirmed Resolved</span>{% endif %}
+      </p>
+      <p><strong>Priority:</strong> {{ complaint['priority'] }}</p>
+      <p><strong>Assigned Department:</strong> {{ complaint['assigned_department'] or 'Not assigned yet' }}</p>
+      <p><strong>Assigned Staff:</strong> {{ complaint['staff_name'] or 'Not assigned yet' }}</p>
+      <hr style="border:none; border-top:1px solid var(--border); margin:1rem 0;">
+      <p style="white-space:pre-wrap;">{{ complaint['description'] }}</p>
+
+      {% if complaint['image_filename'] %}
+        <div style="margin-top:1rem;">
+          <strong>Attached Photo:</strong><br>
+          <img src="{{ url_for('uploaded_image', filename=complaint['image_filename']) }}" alt="Complaint photo" style="max-width:100%; max-height:320px; border-radius:8px; border:1px solid var(--border); margin-top:0.4rem;">
+        </div>
+      {% endif %}
+    </div>
+
+    {% if g.user['user_id'] == complaint['submitter_id'] and complaint['status'] == 'Resolved' and not complaint['resolution_confirmed'] %}
+      <div class="card" style="background:var(--success-soft); border-color:#86efac;">
+        <h2 style="margin-top:0;">Confirm Resolution</h2>
+        {% if latest_resolution %}
+          <p><strong>Resolution Note ({{ latest_resolution['created_at'] }}):</strong><br>{{ latest_resolution['note'] }}</p>
+        {% endif %}
+        <form method="post" action="{{ url_for('confirm_resolution', reference_id=complaint['reference_id']) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="form-group">
+            <label for="conf-note">Optional Note</label>
+            <input id="conf-note" type="text" name="note" maxlength="400" placeholder="Optional feedback on the fix">
+          </div>
+          <div class="actions-row">
+            <button type="submit" name="decision" value="confirm" class="btn btn-success">Confirm Issue is Resolved</button>
+            <button type="submit" name="decision" value="reopen" class="btn btn-danger">Still Not Resolved (Reopen)</button>
+          </div>
+        </form>
+      </div>
+    {% endif %}
+
+    {% if g.user['role'] == 'staff' %}
+      <div class="card">
+        <h2 style="margin-top:0;">Staff Work Update</h2>
+        <form method="post" action="{{ url_for('staff_update', reference_id=complaint['reference_id']) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="form-group">
+            <label for="st-status">Status</label>
+            <select id="st-status" name="status" required>
+              <option value="In Progress" {% if complaint['status'] == 'In Progress' %}selected{% endif %}>In Progress</option>
+              <option value="Resolved" {% if complaint['status'] == 'Resolved' %}selected{% endif %}>Resolved</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="st-note">Work / Resolution Note</label>
+            <textarea id="st-note" name="note" required minlength="3" maxlength="500"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Update Complaint</button>
+        </form>
+      </div>
+    {% endif %}
+
+    {% if g.user['role'] == 'admin' %}
+      <div class="card">
+        <h2 style="margin-top:0;">Admin Assignment &amp; Status</h2>
+        <form method="post" action="{{ url_for('admin_update', reference_id=complaint['reference_id']) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="adm-dept">Department</label>
+              <select id="adm-dept" name="assigned_department">
+                <option value="">-- Unassigned --</option>
+                {% for d in departments %}
+                  <option value="{{ d }}" {% if complaint['assigned_department'] == d %}selected{% endif %}>{{ d }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="adm-staff">Staff Member (Optional)</label>
+              <select id="adm-staff" name="assigned_staff_id">
+                <option value="">-- Any Department Staff --</option>
+                {% for st in staff_members %}
+                  <option value="{{ st['user_id'] }}" {% if complaint['assigned_staff_id'] == st['user_id'] %}selected{% endif %}>{{ st['name'] }} ({{ st['department'] }})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="adm-prio">Priority</label>
+              <select id="adm-prio" name="priority">
+                {% for p in priorities %}
+                  <option value="{{ p }}" {% if complaint['priority'] == p %}selected{% endif %}>{{ p }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="adm-status">Status</label>
+              <select id="adm-status" name="status">
+                {% for s in statuses %}
+                  <option value="{{ s }}" {% if complaint['status'] == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group full">
+              <label for="adm-note">Admin Note</label>
+              <textarea id="adm-note" name="note" maxlength="500"></textarea>
+            </div>
+          </div>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            onclick="var st=document.getElementById('adm-status').value; if(st==='Rejected'){return confirm('Confirm rejecting this complaint?');}"
+          >
+            Save Admin Update
+          </button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Status History</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Date &amp; Time</th><th>Actor</th><th>Status</th><th>Note</th></tr>
+        </thead>
+        <tbody>
+          {% for h in history %}
+            <tr>
+              <td style="white-space:nowrap;">{{ h['created_at'] }}</td>
+              <td>{{ h['actor_name'] }}<br><span class="help-text">{{ h['actor_role'].title() }}</span></td>
+              <td>{% if h['previous_status'] %}{{ h['previous_status'] }} &rarr; {% endif %}<strong>{{ h['new_status'] }}</strong></td>
+              <td>{{ h['note'] }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

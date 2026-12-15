@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — CampusFix{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:1.25rem;">
+  <h1 style="margin:0 0 0.2rem;">CampusFix Admin Dashboard</h1>
+  <p style="margin:0; color:var(--muted);">Assign departments/staff, manage priority, and track resolution counts.</p>
+</div>
+
+<div class="grid-4" style="margin-bottom:1.25rem;">
+  <div class="stat-card"><div class="stat-value">{{ counts['total'] or 0 }}</div><div class="stat-label">Total</div></div>
+  <div class="stat-card"><div class="stat-value" style="color:var(--warning);">{{ counts['pending'] or 0 }}</div><div class="stat-label">Pending (Submitted / Assigned)</div></div>
+  <div class="stat-card"><div class="stat-value">{{ counts['in_progress'] or 0 }}</div><div class="stat-label">In Progress</div></div>
+  <div class="stat-card"><div class="stat-value" style="color:var(--success);">{{ counts['resolved'] or 0 }}</div><div class="stat-label">Resolved</div></div>
+</div>
+
+<div class="card">
+  <form method="get" action="{{ url_for('admin_dashboard') }}" class="form-grid">
+    <div class="form-group" style="margin-bottom:0;">
+      <label for="f-st">Status</label>
+      <select id="f-st" name="status">
+        <option value="">All</option>
+        {% for s in statuses %}<option value="{{ s }}" {% if filters['status'] == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom:0;">
+      <label for="f-cat">Category</label>
+      <select id="f-cat" name="category">
+        <option value="">All</option>
+        {% for c in categories %}<option value="{{ c }}" {% if filters['category'] == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom:0;">
+      <label for="f-pr">Priority</label>
+      <select id="f-pr" name="priority">
+        <option value="">All</option>
+        {% for p in priorities %}<option value="{{ p }}" {% if filters['priority'] == p %}selected{% endif %}>{{ p }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom:0;">
+      <label for="f-dp">Department</label>
+      <select id="f-dp" name="department">
+        <option value="">All</option>
+        {% for d in departments %}<option value="{{ d }}" {% if filters['department'] == d %}selected{% endif %}>{{ d }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="actions-row" style="grid-column: 1 / -1;">
+      <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_dashboard') }}">Clear</a>
+    </div>
+  </form>
+</div>
+
+{% if complaints %}
+  <div class="card table-wrap">
+    <table>
+      <thead>
+        <tr><th>Ref ID</th><th>Issue &amp; Location</th><th>Submitter</th><th>Category</th><th>Priority</th><th>Department</th><th>Status</th><th>Manage</th></tr>
+      </thead>
+      <tbody>
+        {% for c in complaints %}
+          <tr>
+            <td><code>{{ c['reference_id'] }}</code></td>
+            <td><strong>{{ c['title'] }}</strong><br><span class="help-text">{{ c['location'] }}</span></td>
+            <td>{{ c['submitter_name'] }}</td>
+            <td>{{ c['category'] }}</td>
+            <td><span class="badge {% if c['priority'] == 'High' %}badge-red{% elif c['priority'] == 'Medium' %}badge-amber{% else %}badge-gray{% endif %}">{{ c['priority'] }}</span></td>
+            <td>{{ c['assigned_department'] or 'Unassigned' }}</td>
+            <td><span class="badge {% if c['status'] == 'Resolved' %}badge-green{% elif c['status'] == 'Rejected' %}badge-red{% elif c['status'] == 'In Progress' %}badge-blue{% elif c['status'] == 'Assigned' %}badge-teal{% else %}badge-gray{% endif %}">{{ c['status'] }}</span></td>
+            <td><a class="btn btn-primary btn-sm" href="{{ url_for('complaint_detail', reference_id=c['reference_id']) }}">Manage</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state"><p>No complaints match the selected filters.</p></div>
+{% endif %}
+{% endblock %}

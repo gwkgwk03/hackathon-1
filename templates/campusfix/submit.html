@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Report Facility Issue — CampusFix{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Report a Facility or Service Issue</h1>
+    <p class="subtitle">Submit a clear description so the right campus department can resolve it.</p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('campusfix.dashboard') }}">Back to My Complaints</a>
+</div>
+
+<div class="card" style="max-width: 740px;">
+  {% if error %}
+    <div class="alert alert-danger" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('campusfix.submit') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-grid">
+      <div class="form-group full">
+        <label for="cf-title">Short Issue Title</label>
+        <input id="cf-title" type="text" name="title" value="{{ form_data['title'] }}" required minlength="5" maxlength="120" placeholder="e.g. Ceiling fan not working in Room 204">
+      </div>
+
+      <div class="form-group">
+        <label for="cf-category">Category</label>
+        <select id="cf-category" name="category" required>
+          <option value="">-- Choose a category --</option>
+          {% for cat in categories %}
+            <option value="{{ cat }}" {% if form_data['category'] == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="cf-location">Campus Location / Building / Room</label>
+        <input id="cf-location" type="text" name="location" value="{{ form_data['location'] }}" required minlength="2" maxlength="120" placeholder="e.g. Academic Block B, Room 204">
+      </div>
+
+      <div class="form-group full">
+        <label for="cf-desc">Detailed Description</label>
+        <textarea id="cf-desc" name="description" required minlength="10" maxlength="1500" placeholder="Describe the problem, how long it has been occurring, and any safety concern.">{{ form_data['description'] }}</textarea>
+      </div>
+
+      <div class="form-group full">
+        <label for="cf-image">Optional Photo Attachment (PNG, JPG, GIF, WEBP · max 2 MB)</label>
+        <input id="cf-image" type="file" name="image" accept=".png,.jpg,.jpeg,.gif,.webp">
+        <span class="help-text">Images are stored locally for this prototype and visible only to you, assigned staff, and admins.</span>
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <button type="submit" class="btn btn-primary">Submit Complaint</button>
+      <a class="btn btn-secondary" href="{{ url_for('campusfix.dashboard') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

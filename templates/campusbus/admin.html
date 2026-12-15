@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block title %}Bus Admin Dashboard — CampusBus Kerala{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>CampusBus Admin Dashboard</h1>
+    <p class="subtitle">Manage buses, stops, routes, scheduled timings, data sources, and verification status.</p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('campusbus.home') }}">View Public Search</a>
+</div>
+
+<div class="grid-2" style="align-items:start;">
+  <div class="card">
+    <h2 style="margin-top:0;">1. Add Bus Stop</h2>
+    <form method="post" action="{{ url_for('campusbus.admin_dashboard') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="add_stop">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="stop-name">Stop Name</label>
+          <input id="stop-name" type="text" name="stop_name" required placeholder="e.g. Kesavadasapuram">
+        </div>
+        <div class="form-group">
+          <label for="stop-dist">District</label>
+          <input id="stop-dist" type="text" name="district" value="Thiruvananthapuram">
+        </div>
+        <div class="form-group">
+          <label for="stop-lat">Latitude (Optional)</label>
+          <input id="stop-lat" type="text" name="latitude" placeholder="e.g. 8.5364">
+        </div>
+        <div class="form-group">
+          <label for="stop-lng">Longitude (Optional)</label>
+          <input id="stop-lng" type="text" name="longitude" placeholder="e.g. 76.9355">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Add Bus Stop</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">2. Add Bus</h2>
+    <form method="post" action="{{ url_for('campusbus.admin_dashboard') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="add_bus">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="bus-op">Operator</label>
+          <select id="bus-op" name="operator_id" required>
+            {% for op in operators %}
+              <option value="{{ op['operator_id'] }}">{{ op['operator_name'] }} ({{ op['operator_type'] }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="bus-cat-adm">Category</label>
+          <select id="bus-cat-adm" name="bus_category" required>
+            {% for cat in categories %}
+              <option value="{{ cat }}">{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="bus-name-adm">Bus Name / Service</label>
+          <input id="bus-name-adm" type="text" name="bus_name" required placeholder="e.g. KSRTC City Fast">
+        </div>
+        <div class="form-group">
+          <label for="bus-reg">Registration No. (Optional)</label>
+          <input id="bus-reg" type="text" name="registration_number" placeholder="e.g. KL-15-DEMO-01">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Add Bus</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">3. Add Route</h2>
+    <form method="post" action="{{ url_for('campusbus.admin_dashboard') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="add_route">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="rt-bus">Bus</label>
+          <select id="rt-bus" name="bus_id" required>
+            {% for b in buses %}
+              <option value="{{ b['bus_id'] }}">{{ b['bus_name'] }} ({{ b['operator_name'] }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="rt-ver">Verification Status</label>
+          <select id="rt-ver" name="verification_status" required>
+            {% for vs in verification_statuses %}
+              <option value="{{ vs }}">{{ vs }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group full">
+          <label for="rt-name">Route Name</label>
+          <input id="rt-name" type="text" name="route_name" required placeholder="e.g. East Fort - Kazhakootam Morning Express">
+        </div>
+        <div class="form-group">
+          <label for="rt-src">Source</label>
+          <input id="rt-src" type="text" name="source" required placeholder="e.g. East Fort">
+        </div>
+        <div class="form-group">
+          <label for="rt-dst">Destination</label>
+          <input id="rt-dst" type="text" name="destination" required placeholder="e.g. Kazhakootam">
+        </div>
+        <div class="form-group full">
+          <label for="rt-desc">Description</label>
+          <input id="rt-desc" type="text" name="route_description" placeholder="Optional route notes">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Add Route</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">4. Add Stop Timing to Route</h2>
+    <form method="post" action="{{ url_for('campusbus.admin_dashboard') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="add_schedule">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label for="sch-rt">Route</label>
+          <select id="sch-rt" name="route_id" required>
+            {% for r in routes %}
+              <option value="{{ r['route_id'] }}">{{ r['route_name'] }} ({{ r['bus_name'] }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="sch-stop">Bus Stop</label>
+          <select id="sch-stop" name="stop_id" required>
+            {% for s in stops %}
+              <option value="{{ s['stop_id'] }}">{{ s['stop_name'] }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="sch-order">Stop Order (1, 2, 3...)</label>
+          <input id="sch-order" type="number" name="stop_order" min="1" value="1" required>
+        </div>
+        <div class="form-group">
+          <label for="sch-dep">Departure (HH:MM)</label>
+          <input id="sch-dep" type="time" name="departure_time" required>
+        </div>
+        <div class="form-group">
+          <label for="sch-arr">Arrival (Optional HH:MM)</label>
+          <input id="sch-arr" type="time" name="arrival_time">
+        </div>
+        <div class="form-group">
+          <label for="sch-day">Service Day</label>
+          <select id="sch-day" name="service_day">
+            {% for d in service_days %}
+              <option value="{{ d }}">{{ d }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="sch-src">Data Source</label>
+          <select id="sch-src" name="data_source_id">
+            {% for ds in data_sources %}
+              <option value="{{ ds['data_source_id'] }}">{{ ds['source_name'] }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group full">
+          <label for="sch-ver-date">Last Verified Date</label>
+          <input id="sch-ver-date" type="date" name="last_verified_date" value="{{ today_str }}">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Add Timing</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;">Manage Existing Routes &amp; Freshness</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Route</th>
+          <th>Operator / Bus</th>
+          <th>Status &amp; Verification</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in routes %}
+          <tr>
+            <td>
+              <a href="{{ url_for('campusbus.route_detail', route_id=r['route_id']) }}"><strong>{{ r['route_name'] }}</strong></a><br>
+              <span class="help-text">{{ r['source'] }} &rarr; {{ r['destination'] }}</span>
+            </td>
+            <td>{{ r['operator_name'] }}<br><span class="help-text">{{ r['bus_name'] }} ({{ r['bus_category'] }})</span></td>
+            <td>
+              <form method="post" action="{{ url_for('campusbus.admin_dashboard') }}" class="actions-row">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="update_route_status">
+                <input type="hidden" name="route_id" value="{{ r['route_id'] }}">
+                <select name="verification_status" style="width:auto;" aria-label="Verification status for {{ r['route_name'] }}">
+                  {% for vs in verification_statuses %}
+                    <option value="{{ vs }}" {% if r['verification_status'] == vs %}selected{% endif %}>{{ vs }}</option>
+                  {% endfor %}
+                </select>
+                <select name="is_active" style="width:auto;" aria-label="Active status for {{ r['route_name'] }}">
+                  <option value="1" {% if r['is_active'] %}selected{% endif %}>Active</option>
+                  <option value="0" {% if not r['is_active'] %}selected{% endif %}>Inactive</option>
+                </select>
+                <button type="submit" class="btn btn-secondary btn-sm">Save</button>
+              </form>
+            </td>
+            <td><a class="btn btn-secondary btn-sm" href="{{ url_for('campusbus.route_detail', route_id=r['route_id']) }}">Inspect</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if reports %}
+  <div class="card">
+    <h2 style="margin-top:0;">Community Reports Queue</h2>
+    <ul>
+      {% for rep in reports %}
+        <li><strong>{{ rep['route_name'] }}</strong> [{{ rep['report_type'] }}]: {{ rep['details'] }} ({{ rep['created_at'] }})</li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
+{% endblock %}

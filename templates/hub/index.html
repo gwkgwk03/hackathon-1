@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Common Campus Portal{% endblock %}
+
+{% block content %}
+<section class="card" style="background: linear-gradient(135deg, #eff6ff 0%, #f0fdfa 100%); border-color: #bfdbfe; padding: 1.75rem;">
+  <span class="badge badge-blue">Common Portal · 3 Campus Solutions</span>
+  <h1 style="margin:0.5rem 0 0.4rem; font-size:2rem;">CampusOne — Everyday Campus Solutions in One Place</h1>
+  <p class="subtitle" style="max-width:780px;">
+    A single entry point solving three core campus challenges: facility &amp; maintenance reporting
+    (<strong>CampusFix</strong>), public/private/college transport discovery (<strong>CampusBus Kerala</strong>),
+    and free peer-to-peer skill learning (<strong>Campus Skill Exchange</strong>).
+  </p>
+
+  <div class="actions-row" style="margin-top:1.15rem;">
+    <a class="btn btn-primary" href="{{ url_for('campusfix.dashboard') if g.user else url_for('auth.login', next='/fix/') }}">Open CampusFix</a>
+    <a class="btn btn-accent" href="{{ url_for('campusbus.home') }}">Open CampusBus Kerala</a>
+    <a class="btn btn-secondary" href="{{ url_for('skill_exchange.explore') }}">Open Skill Exchange</a>
+    {% if not g.user %}
+      <a class="btn btn-secondary" href="{{ url_for('auth.login') }}">Demo Login</a>
+    {% endif %}
+  </div>
+</section>
+
+<div class="grid-4" style="margin-bottom:1.25rem;">
+  <div class="stat-card">
+    <div class="stat-value">3</div>
+    <div class="stat-label">Integrated Campus Apps</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ total_complaints }}</div>
+    <div class="stat-label">Demo Facility Tickets</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" style="color:var(--accent);">{{ bus_count }}</div>
+    <div class="stat-label">Active Bus Routes ({{ stop_count }} Stops)</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" style="color:var(--success);">{{ skill_count }}</div>
+    <div class="stat-label">Peer Skill Profiles</div>
+  </div>
+</div>
+
+<div class="grid-3">
+  <article class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+    <div>
+      <span class="badge badge-blue">1 · Facility &amp; Service Issues</span>
+      <h2 style="margin:0.6rem 0 0.35rem;">CampusFix</h2>
+      <p>
+        Report electrical, water, internet, lab, or classroom issues. Receive a unique reference ID,
+        track department progress, and confirm resolution once fixed.
+      </p>
+      <ul style="padding-left:1.1rem; color:var(--muted); font-size:0.9rem;">
+        <li>4 server-enforced roles: Student, Faculty, Staff, Admin</li>
+        <li>Safe local photo attachments &amp; status timeline</li>
+        <li>Submitter confirmation or reopen loop</li>
+      </ul>
+      {% if g.user %}
+        <p style="margin-top:0.5rem;"><strong>Open items in your view:</strong> {{ my_open_complaints }}</p>
+      {% endif %}
+    </div>
+    <div class="actions-row" style="margin-top:0.85rem;">
+      {% if g.user %}
+        <a class="btn btn-primary btn-sm" href="{{ url_for('campusfix.dashboard') }}">Open Workspace</a>
+        {% if g.user['role'] in ['student', 'faculty'] %}
+          <a class="btn btn-secondary btn-sm" href="{{ url_for('campusfix.submit') }}">Report Issue</a>
+        {% endif %}
+      {% else %}
+        <a class="btn btn-primary btn-sm" href="{{ url_for('auth.login', next='/fix/') }}">Sign in to CampusFix</a>
+      {% endif %}
+      <a class="btn btn-secondary btn-sm" href="http://127.0.0.1:5003" target="_blank" rel="noopener">Standalone (:5003)</a>
+    </div>
+  </article>
+
+  <article class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+    <div>
+      <span class="badge badge-teal">2 · Commute &amp; Bus Schedules</span>
+      <h2 style="margin:0.6rem 0 0.35rem;">CampusBus Kerala</h2>
+      <p>
+        <em>"Your Route. Your Bus. Your Time."</em> Search KSRTC public buses, private stage carriages,
+        and college shuttles across intermediate stops with data freshness labels.
+      </p>
+      <ul style="padding-left:1.1rem; color:var(--muted); font-size:0.9rem;">
+        <li>Unified public, private &amp; college search</li>
+        <li>Leaflet + OpenStreetMap route view with list fallback</li>
+        <li>Admin route, stop &amp; verification management</li>
+      </ul>
+    </div>
+    <div class="actions-row" style="margin-top:0.85rem;">
+      <a class="btn btn-accent btn-sm" href="{{ url_for('campusbus.home') }}">Search Routes</a>
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('campusbus.route_map') }}">Route Map</a>
+      <a class="btn btn-secondary btn-sm" href="http://127.0.0.1:5001" target="_blank" rel="noopener">Standalone (:5001)</a>
+    </div>
+  </article>
+
+  <article class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+    <div>
+      <span class="badge badge-green">3 · Free Peer Learning</span>
+      <h2 style="margin:0.6rem 0 0.35rem;">Campus Skill Exchange</h2>
+      <p>
+        Connect with fellow students across year groups for free skill help—no fees, tokens, or
+        requirement to offer a skill in return.
+      </p>
+      <ul style="padding-left:1.1rem; color:var(--muted); font-size:0.9rem;">
+        <li>Deterministic rule-based local tag helper</li>
+        <li>Explainable match reasons &amp; editable session plans</li>
+        <li>Privacy-minimal (display names &amp; broad availability)</li>
+      </ul>
+    </div>
+    <div class="actions-row" style="margin-top:0.85rem;">
+      <a class="btn btn-primary btn-sm" href="{{ url_for('skill_exchange.explore') }}">Browse Skills</a>
+      {% if g.user %}
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('skill_exchange.sessions') }}">My Sessions</a>
+      {% endif %}
+      <a class="btn btn-secondary btn-sm" href="http://127.0.0.1:5002" target="_blank" rel="noopener">Standalone (:5002)</a>
+    </div>
+  </article>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;">Quick Guide: Unified vs. Standalone Mode</h2>
+  <p style="margin-bottom:0.5rem;">
+    All three modules work directly inside this unified portal (<code>http://127.0.0.1:5000</code>) with shared demo accounts.
+    If you also run the three standalone apps using <code>.\start_all.ps1</code>, the <strong>Standalone (:5001 / :5002 / :5003)</strong> buttons open each independent project directly.
+  </p>
+  <p class="help-text" style="margin:0;">
+    Zero paid APIs · Sample records clearly labelled as DEMO DATA · Accessible desktop &amp; mobile layout.
+  </p>
+</div>
+{% endblock %}

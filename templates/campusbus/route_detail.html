@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}{{ route['route_name'] }} — CampusBus Kerala{% endblock %}
+
+{% block head_extra %}
+  {% if has_valid_map %}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="badge {% if route['bus_category'] == 'KSRTC / Public' %}badge-blue{% elif route['bus_category'] == 'Private' %}badge-amber{% else %}badge-teal{% endif %}">
+      {{ route['bus_category'] }}
+    </span>
+    <span class="badge {% if route['verification_status'] == 'Verified schedule' %}badge-green{% elif route['verification_status'] == 'Outdated information' %}badge-red{% else %}badge-amber{% endif %}">
+      {{ route['verification_status'] }}
+    </span>
+    {% if route['is_demo'] %}<span class="badge badge-gray">DEMO DATA</span>{% endif %}
+    <h1 style="margin-top:0.4rem;">{{ route['route_name'] }}</h1>
+    <p class="subtitle">{{ route['operator_name'] }} · {{ route['bus_name'] }} · {{ route['source'] }} &rarr; {{ route['destination'] }}</p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('campusbus.results') }}">Back to Search</a>
+</div>
+
+<div class="grid-2" style="align-items:start;">
+  <div class="card">
+    <h2 style="margin-top:0;">Stops &amp; Scheduled Timings</h2>
+    <p class="help-text">Timings shown below are scheduled records (not live GPS tracking).</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Stop</th>
+            <th>Departure</th>
+            <th>Arrival</th>
+            <th>Service Day</th>
+            <th>Source / Verified</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in stop_rows %}
+            <tr>
+              <td>{{ s['stop_order'] }}</td>
+              <td><strong>{{ s['stop_name'] }}</strong><br><span class="help-text">{{ s['district'] }}</span></td>
+              <td>{{ s['departure_time'] or '—' }}</td>
+              <td>{{ s['arrival_time'] or '—' }}</td>
+              <td>{{ s['service_day'] or '—' }}</td>
+              <td>
+                {{ s['source_name'] or '—' }}
+                {% if s['last_verified_date'] %}<br><span class="help-text">{{ s['last_verified_date'] }}</span>{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2 style="margin-top:0;">Route Map</h2>
+      {% if has_valid_map %}
+        <div id="route-map" class="map-box" data-points='{{ map_points | tojson }}'></div>
+        <p class="help-text" style="margin-top:0.5rem;">
+          Dashed lines connect verified stop coordinates directly; exact road geometry is not stored. Map tiles &copy; OpenStreetMap contributors.
+        </p>
+      {% else %}
+        <div class="alert alert-info" style="margin-bottom:0;">
+          <strong>List View Only:</strong> Geographical coordinates are not available for enough stops on this route, so no map pins are invented. Refer to the ordered stop table on the left.
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0;">Report Schedule Issue / Update</h2>
+      <p class="help-text">Submit a note for admin verification (does not automatically alter published schedules).</p>
+      <form method="post" action="{{ url_for('campusbus.submit_report', route_id=route['route_id']) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+          <label for="rep-type">Report Type</label>
+          <select id="rep-type" name="report_type" required>
+            <option value="Delay">Delay</option>
+            <option value="Route Correction">Route Correction</option>
+            <option value="Service Change">Service Change</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="rep-details">Details</label>
+          <textarea id="rep-details" name="details" required minlength="5" maxlength="400" placeholder="Describe the timing or stop change observed."></textarea>
+        </div>
+        <button type="submit" class="btn btn-secondary btn-sm">Submit Community Note</button>
+      </form>
+
+      {% if reports %}
+        <hr style="border:none; border-top:1px solid var(--border); margin:1rem 0;">
+        <h3 style="font-size:1rem; margin-bottom:0.4rem;">Recent Community Notes</h3>
+        {% for rep in reports %}
+          <p class="help-text" style="margin:0.35rem 0;">
+            <strong>{{ rep['report_type'] }}</strong> ({{ rep['status'] }}): {{ rep['details'] }} — <em>{{ rep['created_at'] }}</em>
+          </p>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+  {% if has_valid_map %}
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="{{ url_for('static', filename='js/bus_map.js') }}"></script>
+  {% endif %}
+{% endblock %}

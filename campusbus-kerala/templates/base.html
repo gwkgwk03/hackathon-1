@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}CampusBus Kerala{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="{{ url_for('public.index') }}">
+        <span class="brand-badge">CB</span>
+        <span>CampusBus Kerala</span>
+      </a>
+
+      <button id="nav-toggle-btn" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-collapse">
+        Menu
+      </button>
+
+      <div id="nav-collapse" class="nav-collapse" style="display:flex; align-items:center; justify-content:space-between; flex:1; gap:1rem; flex-wrap:wrap;">
+        <nav class="nav-links" aria-label="Main navigation">
+          <a class="nav-link {% if request.endpoint == 'public.index' %}active{% endif %}" href="{{ url_for('public.index') }}">Home</a>
+          <a class="nav-link {% if request.endpoint == 'public.results' %}active{% endif %}" href="{{ url_for('public.results') }}">All Routes</a>
+          <a class="nav-link {% if request.endpoint == 'public.route_map' %}active{% endif %}" href="{{ url_for('public.route_map') }}">Interactive Map</a>
+          <a class="nav-link {% if request.endpoint == 'public.about' %}active{% endif %}" href="{{ url_for('public.about') }}">About</a>
+        </nav>
+
+        <div class="actions-row">
+          {% if g.user and g.user['role'] == 'admin' %}
+            <a class="btn btn-primary btn-sm" href="{{ url_for('admin.dashboard') }}">Admin Dashboard</a>
+            <form method="post" action="{{ url_for('admin.logout') }}" style="display:inline;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-secondary btn-sm">Log out</button>
+            </form>
+          {% else %}
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('admin.login') }}">Admin Login</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for cat, msg in messages %}
+          <div class="alert alert-{{ cat if cat in ['success', 'warning', 'danger', 'info'] else 'info' }}" role="alert">
+            {{ msg }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+      <span><strong>CampusBus Kerala</strong> — "Your Route. Your Bus. Your Time."</span>
+      <span>Hackathon MVP · Thiruvananthapuram Demo Corridor · Scheduled records only (not live GPS).</span>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts_extra %}{% endblock %}
+</body>
+</html>

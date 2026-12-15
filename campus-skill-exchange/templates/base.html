@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Campus Skill Exchange{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="{{ url_for('explore') }}">
+        <span class="brand-mark">CSE</span>
+        <span>Campus Skill Exchange</span>
+      </a>
+
+      <button id="nav-toggle-btn" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-collapse">
+        Menu
+      </button>
+
+      <div id="nav-collapse" class="nav-collapse" style="display:flex; align-items:center; justify-content:space-between; flex:1; gap:1rem; flex-wrap:wrap;">
+        <nav class="nav-links" aria-label="Main navigation">
+          <a class="nav-link {% if request.endpoint == 'explore' %}active{% endif %}" href="{{ url_for('explore') }}">Explore</a>
+          <a class="nav-link {% if request.endpoint == 'profile_editor' %}active{% endif %}" href="{{ url_for('profile_editor') }}">My Profile</a>
+          <a class="nav-link {% if request.endpoint == 'my_sessions' %}active{% endif %}" href="{{ url_for('my_sessions') }}">My Sessions</a>
+        </nav>
+
+        <form method="post" action="{{ url_for('switch_profile') }}" class="actions-row" style="margin:0;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label for="active-profile-select" style="margin:0; font-size:0.84rem; color:var(--muted);">Acting as:</label>
+          <select id="active-profile-select" name="profile_id" onchange="this.form.submit()" style="width:auto; padding:0.3rem 0.55rem; font-size:0.86rem;">
+            {% for prof in g.all_profiles %}
+              <option value="{{ prof['profile_id'] }}" {% if g.current_profile and prof['profile_id'] == g.current_profile['profile_id'] %}selected{% endif %}>
+                {{ prof['display_name'] }} ({{ prof['year_group'] }}){% if prof['is_demo'] %} [Demo]{% endif %}
+              </option>
+            {% endfor %}
+          </select>
+          <a class="btn btn-secondary btn-sm" href="{{ url_for('profile_editor', mode='new') }}">+ New Profile</a>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for cat, msg in messages %}
+          <div class="alert alert-{{ cat if cat in ['success', 'warning', 'danger', 'info'] else 'info' }}" role="alert">
+            {{ msg }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+      <span><strong>Campus Skill Exchange</strong> — Free peer learning across all year groups. No fees, tokens, or mandatory swaps.</span>
+      <span>Prototype using local SQLite demo data · Self-described profiles only.</span>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

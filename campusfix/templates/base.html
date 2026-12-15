@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}CampusFix{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="{{ url_for('dashboard') if g.user else url_for('login') }}">
+        <span class="brand-mark">CF</span>
+        <span>CampusFix</span>
+      </a>
+
+      <button id="nav-toggle-btn" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-collapse">
+        Menu
+      </button>
+
+      <div id="nav-collapse" class="nav-collapse" style="display:flex; align-items:center; justify-content:space-between; flex:1; gap:1rem; flex-wrap:wrap;">
+        <nav class="nav-links" aria-label="Main navigation">
+          {% if g.user %}
+            {% if g.user['role'] in ['student', 'faculty'] %}
+              <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">My Complaints</a>
+              <a class="nav-link {% if request.endpoint == 'submit' %}active{% endif %}" href="{{ url_for('submit') }}">Report Issue</a>
+            {% elif g.user['role'] == 'staff' %}
+              <a class="nav-link {% if request.endpoint == 'staff_workspace' %}active{% endif %}" href="{{ url_for('staff_workspace') }}">Staff Workspace</a>
+            {% elif g.user['role'] == 'admin' %}
+              <a class="nav-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}" href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+            {% endif %}
+          {% else %}
+            <a class="nav-link" href="{{ url_for('login') }}">Log in</a>
+            <a class="nav-link" href="{{ url_for('register') }}">Register</a>
+          {% endif %}
+        </nav>
+
+        {% if g.user %}
+          <div class="actions-row">
+            <span class="badge badge-blue">
+              {{ g.user['name'] }} · {{ g.user['role'].title() }}
+              {% if g.user['department'] %}({{ g.user['department'] }}){% endif %}
+            </span>
+            <form method="post" action="{{ url_for('logout') }}" style="margin:0;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-secondary btn-sm">Log out</button>
+            </form>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for cat, msg in messages %}
+          <div class="alert alert-{{ cat if cat in ['success', 'warning', 'danger', 'info'] else 'info' }}" role="alert">
+            {{ msg }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+      <span><strong>CampusFix</strong> — Campus Facility &amp; Service Complaint Tracker.</span>
+      <span>Hackathon MVP · Server-enforced RBAC · Local SQLite Storage.</span>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

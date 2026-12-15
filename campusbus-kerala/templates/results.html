@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Bus Search Results — CampusBus Kerala{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
+  <div>
+    <h1 style="margin:0 0 0.25rem;">Matching Bus Routes</h1>
+    <p style="margin:0; color:var(--muted);">
+      {% if filters['origin'] %}From <strong>{{ filters['origin'] }}</strong>{% endif %}
+      {% if filters['destination'] %} to <strong>{{ filters['destination'] }}</strong>{% endif %}
+      · Schedule day: <strong>{{ filters['day_type'] }}</strong>
+      {% if filters['category'] %} · Category: <strong>{{ filters['category'] }}</strong>{% endif %}
+    </p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('public.index') }}">New Search</a>
+</div>
+
+<div class="demo-banner">
+  <strong>Scheduled Information (Not Live Tracking):</strong> Compare public, private, and college schedules along with their data source and last verified date.
+</div>
+
+{% if results %}
+  {% for item in results %}
+    <article class="card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem;">
+        <div>
+          <span class="badge {% if item['route']['bus_category'] == 'KSRTC / Public' %}badge-blue{% elif item['route']['bus_category'] == 'Private' %}badge-amber{% else %}badge-teal{% endif %}">
+            {{ item['route']['bus_category'] }}
+          </span>
+          <span class="badge {% if item['route']['verification_status'] == 'Verified schedule' %}badge-green{% elif item['route']['verification_status'] == 'Outdated information' %}badge-red{% else %}badge-amber{% endif %}">
+            {{ item['route']['verification_status'] }}
+          </span>
+          {% if item['route']['is_demo'] %}<span class="badge badge-gray">DEMO DATA</span>{% endif %}
+          <h2 style="margin:0.45rem 0 0.2rem;">{{ item['route']['route_name'] }}</h2>
+          <p class="help-text" style="margin:0;">
+            Operator: <strong>{{ item['route']['operator_name'] }}</strong> · Bus: {{ item['route']['bus_name'] }}
+            {% if item['route']['registration_number'] %} ({{ item['route']['registration_number'] }}){% endif %}
+          </p>
+        </div>
+
+        <div style="text-align:right;">
+          <div style="font-size:1.25rem; font-weight:700; color:var(--blue);">
+            {{ item['departure_time'] }}
+            {% if item['arrival_time'] %} &rarr; {{ item['arrival_time'] }}{% endif %}
+          </div>
+          <div class="help-text">
+            {{ item['boarding_stop'] }} &rarr; {{ item['alighting_stop'] }}
+            {% if item['duration'] %} · Est. {{ item['duration'] }}{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:0.8rem;">
+        <strong>Stops on this segment:</strong>
+        <div class="tag-list">
+          {% for st in item['intermediate_stops'] %}
+            <span class="tag">{{ st }}</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-top:0.85rem; padding-top:0.75rem; border-top:1px solid var(--border);">
+        <span class="help-text">
+          Source: <strong>{{ item['source_name'] }}</strong> · Last verified: <strong>{{ item['last_verified_date'] }}</strong> · Service: {{ item['service_day'] }}
+        </span>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('public.route_details', route_id=item['route']['route_id']) }}">Full Route &amp; Map</a>
+      </div>
+    </article>
+  {% endfor %}
+{% else %}
+  <div class="empty-state">
+    <h3>No matching routes found</h3>
+    <p>Try leaving arrival time blank, choosing All Buses, or searching demo stops like Thampanoor, Pattom, Sreekaryam, or CET College Gate.</p>
+    <a class="btn btn-primary" href="{{ url_for('public.results') }}">Show All Demo Routes</a>
+  </div>
+{% endif %}
+{% endblock %}

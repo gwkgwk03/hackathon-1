@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}CampusBus Kerala{% endblock %}
+
+{% block content %}
+<div class="demo-banner">
+  <strong>DEMO DATA NOTICE:</strong> Routes and timings shown in this prototype are sample Thiruvananthapuram corridor records marked as demo data—not live GPS tracking.
+</div>
+
+<div class="page-header">
+  <div>
+    <h1>CampusBus Kerala</h1>
+    <p class="subtitle"><strong>"Your Route. Your Bus. Your Time."</strong> — Public KSRTC, private stage carriage, and college bus discovery.</p>
+  </div>
+  <div class="actions-row">
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('campusbus.route_map') }}">Interactive Map</a>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('campusbus.about') }}">About &amp; Sources</a>
+    {% if g.user and g.user['role'] == 'admin' %}
+      <a class="btn btn-primary btn-sm" href="{{ url_for('campusbus.admin_dashboard') }}">Bus Admin</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;">Search Bus Routes</h2>
+  <form method="get" action="{{ url_for('campusbus.results') }}" class="form-grid">
+    <div class="form-group">
+      <label for="bus-origin">Starting Location / Boarding Stop</label>
+      <input id="bus-origin" type="text" name="origin" list="bus-stop-list" placeholder="e.g. Thampanoor or Pattom">
+    </div>
+
+    <div class="form-group">
+      <label for="bus-dest">Destination Stop</label>
+      <input id="bus-dest" type="text" name="destination" list="bus-stop-list" placeholder="e.g. CET College Gate or Technopark">
+    </div>
+
+    <datalist id="bus-stop-list">
+      {% for st in stops %}
+        <option value="{{ st }}">
+      {% endfor %}
+    </datalist>
+
+    <div class="form-group">
+      <label for="bus-date">Travel Date</label>
+      <input id="bus-date" type="date" name="travel_date" value="{{ today_str }}">
+    </div>
+
+    <div class="form-group">
+      <label for="bus-arr">Preferred Arrival Time (Optional)</label>
+      <input id="bus-arr" type="time" name="arrival_time">
+    </div>
+
+    <div class="form-group full">
+      <label for="bus-cat">Bus Category</label>
+      <select id="bus-cat" name="category">
+        <option value="">All Buses (KSRTC, Private, College)</option>
+        {% for cat in categories %}
+          <option value="{{ cat }}">{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="actions-row" style="grid-column: 1 / -1;">
+      <button type="submit" class="btn btn-accent">Search Available Routes</button>
+      <a class="btn btn-secondary" href="{{ url_for('campusbus.results') }}">Browse All Demo Routes</a>
+    </div>
+  </form>
+</div>
+
+<h2 style="margin-bottom:0.8rem;">Sample Active Routes (Thiruvananthapuram Demo Corridor)</h2>
+<div class="grid-3">
+  {% for r in featured_routes %}
+    <article class="card">
+      <span class="badge {% if r['bus_category'] == 'KSRTC / Public' %}badge-blue{% elif r['bus_category'] == 'Private' %}badge-amber{% else %}badge-teal{% endif %}">
+        {{ r['bus_category'] }}
+      </span>
+      {% if r['is_demo'] %}<span class="badge badge-gray">DEMO DATA</span>{% endif %}
+      <h3 style="margin:0.5rem 0 0.25rem;">{{ r['route_name'] }}</h3>
+      <p class="help-text" style="margin:0 0 0.5rem;">{{ r['operator_name'] }} · {{ r['bus_name'] }}</p>
+      <p style="margin:0 0 0.5rem;"><strong>{{ r['source'] }}</strong> &rarr; <strong>{{ r['destination'] }}</strong></p>
+      <p>
+        <span class="badge {% if r['verification_status'] == 'Verified schedule' %}badge-green{% elif r['verification_status'] == 'Outdated information' %}badge-red{% else %}badge-amber{% endif %}">
+          {{ r['verification_status'] }}
+        </span>
+      </p>
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('campusbus.route_detail', route_id=r['route_id']) }}">View Stops &amp; Timings</a>
+    </article>
+  {% endfor %}
+</div>
+{% endblock %}
