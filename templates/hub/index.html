@@ -120,18 +120,4 @@
     </div>
   </article>
 </div>
-
-<div class="card">
-  <h2 style="margin-top:0;">Quick Guide: Unified vs. Standalone Mode</h2>
-  <p style="margin-bottom:0.5rem;">
-    All three modules work directly inside this unified portal (<code>/fix</code>, <code>/bus</code>, <code>/skills</code>) with shared demo accounts,
-    and each standalone service is also mounted under <code>/campusfix</code>, <code>/campusbus-kerala</code>, and <code>/campus-skill-exchange</code> via Vercel rewrites.
-    {% if service_bindings_active %}
-      Internal service bindings are active (<a href="{{ url_for('hub.services_status') }}">check binding status</a>).
-    {% endif %}
-  </p>
-  <p class="help-text" style="margin:0;">
-    Zero paid APIs · Sample records clearly labelled as DEMO DATA · Accessible desktop &amp; mobile layout.
-  </p>
-</div>
 {% endblock %}
