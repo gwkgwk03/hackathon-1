@@ -165,6 +165,13 @@ class StandaloneCampusBusTests(unittest.TestCase):
         )
         self.assertIn("Delayed 5 minutes near Pattom.", rep_resp.get_data(as_text=True))
 
+    def test_mounted_prefix_routing_rewrites_links(self) -> None:
+        resp = self.client.get("/campusbus-kerala/")
+        self.assertEqual(resp.status_code, 200)
+        html = resp.get_data(as_text=True)
+        self.assertIn('action="/campusbus-kerala/results"', html)
+        self.assertIn('href="/campusbus-kerala/static/css/style.css"', html)
+
 
 if __name__ == "__main__":
     unittest.main()

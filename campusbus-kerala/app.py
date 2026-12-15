@@ -3,7 +3,23 @@
 import hmac
 import os
 import secrets
+from pathlib import Path
 from flask import Flask, abort, render_template, request, session
+
+
+class PrefixMiddleware:
+    """Mount Flask under a URL prefix when routed via Vercel rewrites."""
+
+    def __init__(self, wsgi_app, prefix: str):
+        self.wsgi_app = wsgi_app
+        self.prefix = prefix.rstrip("/")
+
+    def __call__(self, environ, start_response):
+        path = environ.get("PATH_INFO", "")
+        if self.prefix and (path == self.prefix or path.startswith(self.prefix + "/")):
+            environ["SCRIPT_NAME"] = self.prefix
+            environ["PATH_INFO"] = path[len(self.prefix) :] or "/"
+        return self.wsgi_app(environ, start_response)
 
 from config import Config
 from models.db import close_db, init_db
@@ -33,6 +49,12 @@ def create_app(test_config: dict | None = None) -> Flask:
         app.config.update(test_config)
 
     os.makedirs(app.config["INSTANCE_DIR"], exist_ok=True)
+    if not app.config.get("TESTING") and not Path(app.config["DATABASE_PATH"]).exists():
+        from database.seed import seed_database
+
+        seed_database(Path(app.config["DATABASE_PATH"]))
+
+    app.wsgi_app = PrefixMiddleware(app.wsgi_app, "/campusbus-kerala")
     app.teardown_appcontext(close_db)
     app.before_request(_validate_csrf)
 
@@ -65,8 +87,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     return app
 
 
+app = create_app()
+
 if __name__ == "__main__":
-    application = create_app()
-    if not Config.DATABASE_PATH.exists():
-        init_db(Config.DATABASE_PATH)
-    application.run(debug=False, host="127.0.0.1", port=5001)
+    app.run(debug=False, host="127.0.0.1", port=5001)

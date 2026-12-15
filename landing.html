@@ -132,7 +132,7 @@
         <span>CampusOne — Common Landing Page</span>
       </div>
       <div class="actions" style="margin-top:0;">
-        <a class="btn btn-primary" href="http://127.0.0.1:5000/">Open Unified App (:5000)</a>
+        <a class="btn btn-primary" data-service="app" href="/">Open Unified App</a>
       </div>
     </div>
   </header>
@@ -142,14 +142,14 @@
       <span class="badge badge-blue">One Common Portal · Three Campus Solutions</span>
       <h1 style="margin:0.5rem 0 0.4rem;">Solving Everyday Campus Problems Together</h1>
       <p style="margin:0; max-width:780px; color:var(--muted);">
-        Choose either the <strong>Unified CampusOne App</strong> (port <code>5000</code>, all three modules in one login)
-        or open each <strong>Standalone Project</strong> directly on its dedicated port.
+        Choose either the <strong>Unified CampusOne App</strong> (all three modules in one login)
+        or open each <strong>Standalone Project</strong> directly on its mounted path.
       </p>
       <div class="actions">
-        <a class="btn btn-primary" href="http://127.0.0.1:5000/">Unified CampusOne (:5000)</a>
-        <a class="btn btn-secondary" href="http://127.0.0.1:5003/">CampusFix (:5003)</a>
-        <a class="btn btn-secondary" href="http://127.0.0.1:5001/">CampusBus Kerala (:5001)</a>
-        <a class="btn btn-secondary" href="http://127.0.0.1:5002/">Skill Exchange (:5002)</a>
+        <a class="btn btn-primary" data-service="app" href="/">Unified CampusOne</a>
+        <a class="btn btn-secondary" data-service="campusfix" href="/campusfix/">CampusFix</a>
+        <a class="btn btn-secondary" data-service="campusbus" href="/campusbus-kerala/">CampusBus Kerala</a>
+        <a class="btn btn-secondary" data-service="skills" href="/campus-skill-exchange/">Skill Exchange</a>
       </div>
     </section>
 
@@ -166,8 +166,8 @@
           </ul>
         </div>
         <div class="actions">
-          <a class="btn btn-primary" href="http://127.0.0.1:5003/">Launch Standalone (:5003)</a>
-          <a class="btn btn-secondary" href="http://127.0.0.1:5000/fix/">Unified (/fix)</a>
+          <a class="btn btn-primary" data-service="campusfix" href="/campusfix/">Launch Standalone</a>
+          <a class="btn btn-secondary" data-service="app-fix" href="/fix/">Unified (/fix)</a>
         </div>
       </article>
 
@@ -183,8 +183,8 @@
           </ul>
         </div>
         <div class="actions">
-          <a class="btn btn-teal" href="http://127.0.0.1:5001/">Launch Standalone (:5001)</a>
-          <a class="btn btn-secondary" href="http://127.0.0.1:5000/bus/">Unified (/bus)</a>
+          <a class="btn btn-teal" data-service="campusbus" href="/campusbus-kerala/">Launch Standalone</a>
+          <a class="btn btn-secondary" data-service="app-bus" href="/bus/">Unified (/bus)</a>
         </div>
       </article>
 
@@ -200,8 +200,8 @@
           </ul>
         </div>
         <div class="actions">
-          <a class="btn btn-green" href="http://127.0.0.1:5002/">Launch Standalone (:5002)</a>
-          <a class="btn btn-secondary" href="http://127.0.0.1:5000/skills/">Unified (/skills)</a>
+          <a class="btn btn-green" data-service="skills" href="/campus-skill-exchange/">Launch Standalone</a>
+          <a class="btn btn-secondary" data-service="app-skills" href="/skills/">Unified (/skills)</a>
         </div>
       </article>
     </div>
@@ -223,5 +223,22 @@
       <span>Built with Python, Flask, SQLite &amp; Zero Paid APIs.</span>
     </div>
   </footer>
+  <script>
+    if (window.location.protocol === "file:") {
+      const localMap = {
+        app: "http://127.0.0.1:5000/",
+        "app-fix": "http://127.0.0.1:5000/fix/",
+        "app-bus": "http://127.0.0.1:5000/bus/",
+        "app-skills": "http://127.0.0.1:5000/skills/",
+        campusbus: "http://127.0.0.1:5001/",
+        skills: "http://127.0.0.1:5002/",
+        campusfix: "http://127.0.0.1:5003/"
+      };
+      document.querySelectorAll("[data-service]").forEach(function (el) {
+        const target = localMap[el.getAttribute("data-service")];
+        if (target) el.href = target;
+      });
+    }
+  </script>
 </body>
 </html>

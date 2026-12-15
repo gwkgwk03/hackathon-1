@@ -33,6 +33,21 @@ def _clean(value: str | None, max_len: int = 500) -> str:
     return (value or "").strip()[:max_len]
 
 
+class PrefixMiddleware:
+    """Mount Flask under a URL prefix when routed via Vercel rewrites."""
+
+    def __init__(self, wsgi_app, prefix: str):
+        self.wsgi_app = wsgi_app
+        self.prefix = prefix.rstrip("/")
+
+    def __call__(self, environ, start_response):
+        path = environ.get("PATH_INFO", "")
+        if self.prefix and (path == self.prefix or path.startswith(self.prefix + "/")):
+            environ["SCRIPT_NAME"] = self.prefix
+            environ["PATH_INFO"] = path[len(self.prefix) :] or "/"
+        return self.wsgi_app(environ, start_response)
+
+
 def _can_view_complaint(complaint) -> bool:
     """Server-side ownership and department visibility check."""
     role = g.user["role"]
@@ -61,7 +76,12 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     os.makedirs(app.config["INSTANCE_DIR"], exist_ok=True)
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+    if not app.config.get("TESTING") and not Path(app.config["DATABASE_PATH"]).exists():
+        from database.seed import seed_database
 
+        seed_database(Path(app.config["DATABASE_PATH"]))
+
+    app.wsgi_app = PrefixMiddleware(app.wsgi_app, "/campusfix")
     app.teardown_appcontext(close_db)
     app.before_request(validate_csrf)
 
@@ -110,6 +130,9 @@ def create_app(test_config: dict | None = None) -> Flask:
                     flash(f"Logged in as {user['name']}.", "success")
                     next_url = request.args.get("next") or ""
                     if next_url.startswith("/") and not next_url.startswith("//"):
+                        prefix = request.script_root
+                        if prefix and not next_url.startswith(prefix + "/") and next_url != prefix:
+                            next_url = prefix + next_url
                         return redirect(next_url)
                     return redirect(url_for("dashboard"))
 
@@ -554,8 +577,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     return app
 
 
+app = create_app()
+
 if __name__ == "__main__":
-    application = create_app()
-    if not Config.DATABASE_PATH.exists():
-        init_db(Config.DATABASE_PATH)
-    application.run(debug=False, host="127.0.0.1", port=5003)
+    app.run(debug=False, host="127.0.0.1", port=5003)

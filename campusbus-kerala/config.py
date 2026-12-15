@@ -13,7 +13,11 @@ class Config:
         "CAMPUSBUS_SECRET_KEY",
         "dev-only-campusbus-kerala-secret-key-change-before-deploy",
     )
-    INSTANCE_DIR = BASE_DIR / "instance"
+    INSTANCE_DIR = (
+        Path("/tmp/campusbus-kerala")
+        if os.environ.get("VERCEL")
+        else BASE_DIR / "instance"
+    )
     DATABASE_PATH = Path(
         os.environ.get("CAMPUSBUS_DB_PATH", str(INSTANCE_DIR / "campusbus.db"))
     )

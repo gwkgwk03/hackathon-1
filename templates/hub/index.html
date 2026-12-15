@@ -67,7 +67,7 @@
       {% else %}
         <a class="btn btn-primary btn-sm" href="{{ url_for('auth.login', next='/fix/') }}">Sign in to CampusFix</a>
       {% endif %}
-      <a class="btn btn-secondary btn-sm" href="http://127.0.0.1:5003" target="_blank" rel="noopener">Standalone (:5003)</a>
+      <a class="btn btn-secondary btn-sm" href="/campusfix/">Standalone (/campusfix)</a>
     </div>
   </article>
 
@@ -88,7 +88,7 @@
     <div class="actions-row" style="margin-top:0.85rem;">
       <a class="btn btn-accent btn-sm" href="{{ url_for('campusbus.home') }}">Search Routes</a>
       <a class="btn btn-secondary btn-sm" href="{{ url_for('campusbus.route_map') }}">Route Map</a>
-      <a class="btn btn-secondary btn-sm" href="http://127.0.0.1:5001" target="_blank" rel="noopener">Standalone (:5001)</a>
+      <a class="btn btn-secondary btn-sm" href="/campusbus-kerala/">Standalone (/campusbus-kerala)</a>
     </div>
   </article>
 
@@ -111,7 +111,7 @@
       {% if g.user %}
         <a class="btn btn-secondary btn-sm" href="{{ url_for('skill_exchange.sessions') }}">My Sessions</a>
       {% endif %}
-      <a class="btn btn-secondary btn-sm" href="http://127.0.0.1:5002" target="_blank" rel="noopener">Standalone (:5002)</a>
+      <a class="btn btn-secondary btn-sm" href="/campus-skill-exchange/">Standalone (/campus-skill-exchange)</a>
     </div>
   </article>
 </div>
@@ -119,8 +119,11 @@
 <div class="card">
   <h2 style="margin-top:0;">Quick Guide: Unified vs. Standalone Mode</h2>
   <p style="margin-bottom:0.5rem;">
-    All three modules work directly inside this unified portal (<code>http://127.0.0.1:5000</code>) with shared demo accounts.
-    If you also run the three standalone apps using <code>.\start_all.ps1</code>, the <strong>Standalone (:5001 / :5002 / :5003)</strong> buttons open each independent project directly.
+    All three modules work directly inside this unified portal (<code>/fix</code>, <code>/bus</code>, <code>/skills</code>) with shared demo accounts,
+    and each standalone service is also mounted under <code>/campusfix</code>, <code>/campusbus-kerala</code>, and <code>/campus-skill-exchange</code> via Vercel rewrites.
+    {% if service_bindings_active %}
+      Internal service bindings are active (<a href="{{ url_for('hub.services_status') }}">check binding status</a>).
+    {% endif %}
   </p>
   <p class="help-text" style="margin:0;">
     Zero paid APIs · Sample records clearly labelled as DEMO DATA · Accessible desktop &amp; mobile layout.

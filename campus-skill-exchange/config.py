@@ -13,7 +13,11 @@ class Config:
         "SKILL_EXCHANGE_SECRET_KEY",
         "dev-only-campus-skill-exchange-secret-key",
     )
-    INSTANCE_DIR = BASE_DIR / "instance"
+    INSTANCE_DIR = (
+        Path("/tmp/campus-skill-exchange")
+        if os.environ.get("VERCEL")
+        else BASE_DIR / "instance"
+    )
     DATABASE_PATH = Path(
         os.environ.get("SKILL_EXCHANGE_DB_PATH", str(INSTANCE_DIR / "skill_exchange.db"))
     )

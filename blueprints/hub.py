@@ -1,10 +1,29 @@
 """Unified CampusOne landing hub connecting all three campus problem-solving modules."""
 
-from flask import Blueprint, g, render_template
+import os
+from urllib.error import URLError
+from urllib.parse import urljoin
+from urllib.request import urlopen
+
+from flask import Blueprint, g, jsonify, render_template
 
 from database import get_db
 
 hub_bp = Blueprint("hub", __name__)
+
+
+def _check_bound_service(env_var: str, public_path: str) -> dict:
+    """Probe an internal bound service URL at request time without exposing its private URL."""
+    bound_url = os.environ.get(env_var, "").strip()
+    if not bound_url:
+        return {"bound": False, "reachable": None, "public_path": public_path}
+
+    target = urljoin(bound_url.rstrip("/") + "/", "")
+    try:
+        with urlopen(target, timeout=1.5) as resp:
+            return {"bound": True, "reachable": 200 <= resp.status < 400, "public_path": public_path}
+    except (URLError, OSError, ValueError):
+        return {"bound": True, "reachable": False, "public_path": public_path}
 
 
 @hub_bp.route("/")
@@ -37,6 +56,11 @@ def index():
                 (g.user["user_id"],),
             ).fetchone()["cnt"]
 
+    service_bindings_active = any(
+        os.environ.get(k)
+        for k in ("CAMPUSBUS_SERVICE_URL", "SKILL_EXCHANGE_SERVICE_URL", "CAMPUSFIX_SERVICE_URL")
+    )
+
     return render_template(
         "hub/index.html",
         bus_count=bus_count,
@@ -44,4 +68,19 @@ def index():
         skill_count=skill_count,
         total_complaints=total_complaints,
         my_open_complaints=my_open_complaints,
+        service_bindings_active=service_bindings_active,
+    )
+
+
+@hub_bp.route("/services/status")
+def services_status():
+    """Runtime service-binding check verifying internal connectivity to the three services."""
+    return jsonify(
+        {
+            "campusbus-kerala": _check_bound_service("CAMPUSBUS_SERVICE_URL", "/campusbus-kerala/"),
+            "campus-skill-exchange": _check_bound_service(
+                "SKILL_EXCHANGE_SERVICE_URL", "/campus-skill-exchange/"
+            ),
+            "campusfix": _check_bound_service("CAMPUSFIX_SERVICE_URL", "/campusfix/"),
+        }
     )

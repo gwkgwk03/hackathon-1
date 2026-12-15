@@ -158,6 +158,13 @@ class CampusSkillExchangeTests(unittest.TestCase):
         self.assertIn("Feedback recorded", fb.get_data(as_text=True))
         self.assertIn("not presented as proof of ability or safety", fb.get_data(as_text=True))
 
+    def test_mounted_prefix_routing_rewrites_links(self) -> None:
+        resp = self.client.get("/campus-skill-exchange/")
+        self.assertEqual(resp.status_code, 200)
+        html = resp.get_data(as_text=True)
+        self.assertIn('href="/campus-skill-exchange/profile"', html)
+        self.assertIn('href="/campus-skill-exchange/static/css/style.css"', html)
+
 
 if __name__ == "__main__":
     unittest.main()

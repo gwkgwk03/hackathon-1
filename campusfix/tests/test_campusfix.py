@@ -198,6 +198,15 @@ class CampusFixStandaloneTests(unittest.TestCase):
         self.assertIn("Confirmed Resolved", conf.get_data(as_text=True))
         self.assertIn("Working properly now.", conf.get_data(as_text=True))
 
+    def test_mounted_prefix_routing_and_login_redirect(self) -> None:
+        red = self.client.get("/campusfix/submit")
+        self.assertEqual(red.status_code, 302)
+        self.assertIn("/campusfix/login", red.headers["Location"])
+
+        login_page = self.client.get("/campusfix/login")
+        self.assertEqual(login_page.status_code, 200)
+        self.assertIn('href="/campusfix/static/css/style.css"', login_page.get_data(as_text=True))
+
 
 if __name__ == "__main__":
     unittest.main()

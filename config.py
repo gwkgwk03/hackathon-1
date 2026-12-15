@@ -15,7 +15,11 @@ class Config:
         "dev-only-campusone-secret-key-change-before-deployment",
     )
 
-    INSTANCE_DIR = BASE_DIR / "instance"
+    INSTANCE_DIR = (
+        Path("/tmp/campusone")
+        if os.environ.get("VERCEL")
+        else BASE_DIR / "instance"
+    )
     DATABASE_PATH = Path(
         os.environ.get("CAMPUSONE_DB_PATH", str(INSTANCE_DIR / "campus_hub.db"))
     )

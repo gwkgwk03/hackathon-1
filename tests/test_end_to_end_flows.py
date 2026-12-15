@@ -38,8 +38,22 @@ class EndToEndWorkflowTestCase(unittest.TestCase):
             resp = self.client.get(path)
             self.assertEqual(resp.status_code, 200, f"Expected 200 on {path}")
         home_html = self.client.get("/").get_data(as_text=True)
-        for expected in ["CampusFix", "CampusBus Kerala", "Campus Skill Exchange", ":5001", ":5002", ":5003"]:
+        for expected in [
+            "CampusFix",
+            "CampusBus Kerala",
+            "Campus Skill Exchange",
+            "/campusbus-kerala/",
+            "/campus-skill-exchange/",
+            "/campusfix/",
+        ]:
             self.assertIn(expected, home_html)
+
+        status_resp = self.client.get("/services/status")
+        self.assertEqual(status_resp.status_code, 200)
+        status_json = status_resp.get_json()
+        self.assertIn("campusbus-kerala", status_json)
+        self.assertIn("campus-skill-exchange", status_json)
+        self.assertIn("campusfix", status_json)
 
     def test_campusfix_admin_assign_and_staff_resolve(self) -> None:
         # Admin assigns CF-2026-0003 (Submitted) to Electrical

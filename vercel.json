@@ -1,0 +1,89 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "app": {
+      "root": ".",
+      "framework": "flask",
+      "entrypoint": "app:app",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "campusbus-kerala",
+          "format": "url",
+          "env": "CAMPUSBUS_SERVICE_URL"
+        },
+        {
+          "type": "service",
+          "service": "campus-skill-exchange",
+          "format": "url",
+          "env": "SKILL_EXCHANGE_SERVICE_URL"
+        },
+        {
+          "type": "service",
+          "service": "campusfix",
+          "format": "url",
+          "env": "CAMPUSFIX_SERVICE_URL"
+        }
+      ]
+    },
+    "campusbus-kerala": {
+      "root": "campusbus-kerala",
+      "framework": "flask",
+      "entrypoint": "app:app"
+    },
+    "campus-skill-exchange": {
+      "root": "campus-skill-exchange",
+      "framework": "flask",
+      "entrypoint": "app:app"
+    },
+    "campusfix": {
+      "root": "campusfix",
+      "framework": "flask",
+      "entrypoint": "app:app"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/campusbus-kerala",
+      "destination": {
+        "service": "campusbus-kerala"
+      }
+    },
+    {
+      "source": "/campusbus-kerala/(.*)",
+      "destination": {
+        "service": "campusbus-kerala"
+      }
+    },
+    {
+      "source": "/campus-skill-exchange",
+      "destination": {
+        "service": "campus-skill-exchange"
+      }
+    },
+    {
+      "source": "/campus-skill-exchange/(.*)",
+      "destination": {
+        "service": "campus-skill-exchange"
+      }
+    },
+    {
+      "source": "/campusfix",
+      "destination": {
+        "service": "campusfix"
+      }
+    },
+    {
+      "source": "/campusfix/(.*)",
+      "destination": {
+        "service": "campusfix"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "app"
+      }
+    }
+  ]
+}

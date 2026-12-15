@@ -1,6 +1,7 @@
 """CampusOne Flask application factory and entry point."""
 
 import os
+from pathlib import Path
 from flask import Flask, render_template
 
 from config import Config
@@ -18,6 +19,11 @@ def create_app(test_config: dict | None = None) -> Flask:
     # Ensure instance and upload folders exist
     os.makedirs(app.config["INSTANCE_DIR"], exist_ok=True)
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+
+    if not app.config.get("TESTING") and not Path(app.config["DATABASE_PATH"]).exists():
+        from database.seed import seed_database
+
+        seed_database(Path(app.config["DATABASE_PATH"]))
 
     # Register DB lifecycle and CSRF protection
     app.teardown_appcontext(close_db)
@@ -64,8 +70,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     return app
 
 
+app = create_app()
+
 if __name__ == "__main__":
-    application = create_app()
-    if not Config.DATABASE_PATH.exists():
-        init_db(Config.DATABASE_PATH)
-    application.run(debug=False, host="127.0.0.1", port=5000)
+    app.run(debug=False, host="127.0.0.1", port=5000)
