@@ -217,7 +217,7 @@
       </article>
     </div>
 
-    <div class="card">
+    <div class="card" style="margin-bottom:1.5rem;">
       <h2 style="margin-top:0;">How to Start Locally in One Command</h2>
       <p>Run the launcher script from the project folder in PowerShell:</p>
       <pre style="background:#f5f0e6; padding:0.75rem 1rem; border-radius:8px; overflow-x:auto;"><code>.\start_all.ps1</code></pre>
@@ -226,6 +226,50 @@
         Campus Skill Exchange (<code>:5002</code>), and CampusFix (<code>:5003</code>).
       </p>
     </div>
+
+    <section class="card" aria-label="Site feedback" style="border-top:3px solid #f59e0b;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
+        <div>
+          <h2 style="margin:0; font-size:1.2rem;">Share Site Feedback</h2>
+          <p style="margin:0.15rem 0 0; color:var(--muted); font-size:0.9rem;">Tell us what you think about CampusOne, CampusFix, CampusBus Kerala, or Skill Exchange.</p>
+        </div>
+        <span class="badge badge-gold">Quick Feedback</span>
+      </div>
+
+      <form id="landing-feedback-form" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:0.85rem; align-items:end;">
+        <div>
+          <label for="lf-name" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.25rem;">Your Name (Optional)</label>
+          <input id="lf-name" type="text" maxlength="60" placeholder="Campus Visitor" style="width:100%; padding:0.55rem 0.7rem; border:1px solid #cbd5e1; border-radius:8px;">
+        </div>
+        <div>
+          <label for="lf-module" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.25rem;">Project / Section</label>
+          <select id="lf-module" style="width:100%; padding:0.55rem 0.7rem; border:1px solid #cbd5e1; border-radius:8px; background:#ffffff;">
+            <option value="General">General Portal</option>
+            <option value="CampusFix">CampusFix</option>
+            <option value="CampusBus Kerala">CampusBus Kerala</option>
+            <option value="Campus Skill Exchange">Campus Skill Exchange</option>
+          </select>
+        </div>
+        <div>
+          <label for="lf-rating" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.25rem;">Rating</label>
+          <select id="lf-rating" style="width:100%; padding:0.55rem 0.7rem; border:1px solid #cbd5e1; border-radius:8px; background:#ffffff;">
+            <option value="5">5 - Excellent</option>
+            <option value="4">4 - Good</option>
+            <option value="3">3 - Okay</option>
+            <option value="2">2 - Needs Improvement</option>
+            <option value="1">1 - Poor</option>
+          </select>
+        </div>
+        <div style="grid-column: 1 / -1;">
+          <label for="lf-msg" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.25rem;">Feedback Message</label>
+          <input id="lf-msg" type="text" required minlength="5" maxlength="500" placeholder="Share your feedback or suggestions..." style="width:100%; padding:0.55rem 0.7rem; border:1px solid #cbd5e1; border-radius:8px;">
+        </div>
+        <div style="grid-column: 1 / -1; display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+          <button type="submit" class="btn btn-pine">Send Feedback</button>
+          <span id="lf-status" role="status" style="font-size:0.9rem; color:var(--pine); font-weight:600;"></span>
+        </div>
+      </form>
+    </section>
   </main>
 
   <footer>
@@ -248,6 +292,29 @@
       document.querySelectorAll("[data-service]").forEach(function (el) {
         const target = localMap[el.getAttribute("data-service")];
         if (target) el.href = target;
+      });
+    }
+
+    const fbForm = document.getElementById("landing-feedback-form");
+    const fbStatus = document.getElementById("lf-status");
+    if (fbForm && fbStatus) {
+      fbForm.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        const name = (document.getElementById("lf-name").value || "").trim() || "Campus Visitor";
+        const mod = document.getElementById("lf-module").value;
+        const rating = document.getElementById("lf-rating").value;
+        const msg = (document.getElementById("lf-msg").value || "").trim();
+        if (msg.length < 5) {
+          fbStatus.textContent = "Please enter at least 5 characters.";
+          return;
+        }
+        try {
+          const items = JSON.parse(localStorage.getItem("campusone_feedback") || "[]");
+          items.push({ name: name, module: mod, rating: rating, message: msg, created_at: new Date().toISOString() });
+          localStorage.setItem("campusone_feedback", JSON.stringify(items));
+        } catch (_e) {}
+        fbForm.reset();
+        fbStatus.textContent = "Thank you, " + name + "! Your feedback was saved locally.";
       });
     }
   </script>

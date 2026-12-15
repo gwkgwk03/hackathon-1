@@ -62,3 +62,11 @@ CREATE TABLE IF NOT EXISTS concern_reports (
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     FOREIGN KEY (target_profile_id) REFERENCES profiles(profile_id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS site_feedback (
+    feedback_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL DEFAULT 'Student',
+    rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    message TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

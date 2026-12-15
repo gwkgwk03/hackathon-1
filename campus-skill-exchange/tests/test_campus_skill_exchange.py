@@ -165,6 +165,22 @@ class CampusSkillExchangeTests(unittest.TestCase):
         self.assertIn('href="/campus-skill-exchange/profile"', html)
         self.assertIn('href="/campus-skill-exchange/static/css/style.css"', html)
 
+    def test_bottom_site_feedback_submission(self) -> None:
+        token = self._csrf("/")
+        resp = self.client.post(
+            "/feedback",
+            data={
+                "csrf_token": token,
+                "next_path": "/",
+                "name": "Asha",
+                "rating": "5",
+                "message": "Super friendly peer learning interface!",
+            },
+            follow_redirects=True,
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("Your feedback has been saved", resp.get_data(as_text=True))
+
 
 if __name__ == "__main__":
     unittest.main()

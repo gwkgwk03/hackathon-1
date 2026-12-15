@@ -172,6 +172,22 @@ class StandaloneCampusBusTests(unittest.TestCase):
         self.assertIn('action="/campusbus-kerala/results"', html)
         self.assertIn('href="/campusbus-kerala/static/css/style.css"', html)
 
+    def test_bottom_site_feedback_submission(self) -> None:
+        token = self._csrf("/")
+        resp = self.client.post(
+            "/feedback",
+            data={
+                "csrf_token": token,
+                "next_path": "/",
+                "name": "Rahul",
+                "rating": "5",
+                "message": "Clear timings and helpful route map.",
+            },
+            follow_redirects=True,
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("Your feedback has been saved", resp.get_data(as_text=True))
+
 
 if __name__ == "__main__":
     unittest.main()

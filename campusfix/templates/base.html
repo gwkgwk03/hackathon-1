@@ -64,6 +64,41 @@
     {% endwith %}
 
     {% block content %}{% endblock %}
+
+    <section class="card" aria-label="Site feedback" style="margin-top:2rem; border-top:3px solid #f59e0b;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
+        <div>
+          <h2 style="margin:0; font-size:1.15rem;">Share Feedback</h2>
+          <p class="help-text" style="margin:0.15rem 0 0;">Help improve the CampusFix complaint portal.</p>
+        </div>
+        <span class="badge badge-teal">Quick Feedback</span>
+      </div>
+      <form method="post" action="{{ url_for('site_feedback') }}" class="form-grid" style="align-items:end;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next_path" value="{{ request.path }}">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="cf-fb-name">Your Name (Optional)</label>
+          <input id="cf-fb-name" type="text" name="name" maxlength="60" placeholder="{{ g.user['name'] if g.user else 'Campus User' }}">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="cf-fb-rating">Rating</label>
+          <select id="cf-fb-rating" name="rating">
+            <option value="5">5 - Excellent</option>
+            <option value="4">4 - Good</option>
+            <option value="3">3 - Okay</option>
+            <option value="2">2 - Needs Improvement</option>
+            <option value="1">1 - Poor</option>
+          </select>
+        </div>
+        <div class="form-group full" style="margin-bottom:0;">
+          <label for="cf-fb-msg">Feedback Message</label>
+          <input id="cf-fb-msg" type="text" name="message" required minlength="5" maxlength="500" placeholder="Share suggestions or portal issues...">
+        </div>
+        <div class="actions-row" style="grid-column: 1 / -1;">
+          <button type="submit" class="btn btn-primary btn-sm">Send Feedback</button>
+        </div>
+      </form>
+    </section>
   </main>
 
   <footer class="site-footer">

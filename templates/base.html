@@ -69,6 +69,56 @@
     {% endwith %}
 
     {% block content %}{% endblock %}
+
+    <section class="card" aria-label="Site feedback" style="margin-top:2rem; border-top:3px solid var(--gold-bright);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
+        <div>
+          <h2 style="margin:0; font-size:1.15rem;">Share Site Feedback</h2>
+          <p class="help-text" style="margin:0.15rem 0 0;">Have a suggestion or issue with CampusOne? Let us know below.</p>
+        </div>
+        <span class="badge badge-teal">Quick Feedback</span>
+      </div>
+
+      <form method="post" action="{{ url_for('hub.site_feedback') }}" class="form-grid" style="align-items:end;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next_path" value="{{ request.path }}">
+
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="site-fb-name">Your Name (Optional)</label>
+          <input id="site-fb-name" type="text" name="name" maxlength="60" placeholder="{{ g.user['name'] if g.user else 'Campus Visitor' }}">
+        </div>
+
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="site-fb-module">Section</label>
+          <select id="site-fb-module" name="module">
+            <option value="General">General Portal</option>
+            <option value="CampusFix">CampusFix</option>
+            <option value="CampusBus Kerala">CampusBus Kerala</option>
+            <option value="Campus Skill Exchange">Campus Skill Exchange</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="site-fb-rating">Experience Rating</label>
+          <select id="site-fb-rating" name="rating">
+            <option value="5">5 - Excellent</option>
+            <option value="4">4 - Good</option>
+            <option value="3">3 - Okay</option>
+            <option value="2">2 - Needs Improvement</option>
+            <option value="1">1 - Poor</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="site-fb-msg">Feedback Message</label>
+          <input id="site-fb-msg" type="text" name="message" required minlength="5" maxlength="500" placeholder="Share what worked well or what we should improve...">
+        </div>
+
+        <div class="actions-row" style="grid-column: 1 / -1;">
+          <button type="submit" class="btn btn-primary btn-sm">Send Feedback</button>
+        </div>
+      </form>
+    </section>
   </main>
 
   <footer class="site-footer">

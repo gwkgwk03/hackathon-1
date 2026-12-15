@@ -241,3 +241,15 @@ CREATE TABLE IF NOT EXISTS concern_reports (
     FOREIGN KEY (reporter_id) REFERENCES users(user_id) ON DELETE CASCADE,
     FOREIGN KEY (target_profile_id) REFERENCES skill_profiles(profile_id) ON DELETE CASCADE
 );
+
+-- ============================================================================
+-- 5. GENERAL SITE FEEDBACK
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS site_feedback (
+    feedback_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL DEFAULT 'Campus Visitor',
+    module TEXT NOT NULL DEFAULT 'General',
+    rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    message TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

@@ -175,6 +175,23 @@ class EndToEndWorkflowTestCase(unittest.TestCase):
         self.assertEqual(fb_resp.status_code, 200)
         self.assertIn("Session feedback recorded", fb_resp.get_data(as_text=True))
 
+    def test_bottom_site_feedback_submission(self) -> None:
+        token = self._csrf("/")
+        resp = self.client.post(
+            "/feedback",
+            data={
+                "csrf_token": token,
+                "next_path": "/",
+                "name": "Asha",
+                "module": "CampusBus Kerala",
+                "rating": "5",
+                "message": "Love the holiday theme and bus search!",
+            },
+            follow_redirects=True,
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("Your site feedback has been recorded", resp.get_data(as_text=True))
+
 
 if __name__ == "__main__":
     unittest.main()

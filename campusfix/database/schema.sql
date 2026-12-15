@@ -58,3 +58,11 @@ CREATE TABLE IF NOT EXISTS complaint_history (
 );
 
 CREATE INDEX IF NOT EXISTS idx_history_complaint ON complaint_history(complaint_id);
+
+CREATE TABLE IF NOT EXISTS site_feedback (
+    feedback_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL DEFAULT 'Campus User',
+    rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    message TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

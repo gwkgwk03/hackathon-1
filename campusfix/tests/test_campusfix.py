@@ -207,6 +207,22 @@ class CampusFixStandaloneTests(unittest.TestCase):
         self.assertEqual(login_page.status_code, 200)
         self.assertIn('href="/campusfix/static/css/style.css"', login_page.get_data(as_text=True))
 
+    def test_bottom_site_feedback_submission(self) -> None:
+        token = self._csrf("/login")
+        resp = self.client.post(
+            "/feedback",
+            data={
+                "csrf_token": token,
+                "next_path": "/login",
+                "name": "Meera",
+                "rating": "5",
+                "message": "Fast complaint submission and status tracking.",
+            },
+            follow_redirects=True,
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("Your feedback has been saved", resp.get_data(as_text=True))
+
 
 if __name__ == "__main__":
     unittest.main()

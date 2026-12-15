@@ -337,3 +337,41 @@ def route_map():
 def about():
     """Project overview, data freshness definitions, and open data sources."""
     return render_template("about.html")
+
+
+@public_bp.route("/feedback", methods=["POST"])
+def site_feedback():
+    """Save visitor feedback submitted from the bottom feedback form."""
+    db = get_db()
+    db.execute(
+        """
+        CREATE TABLE IF NOT EXISTS site_feedback (
+            feedback_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL DEFAULT 'Commuter',
+            rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+            message TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+        """
+    )
+    name = clean_text(request.form.get("name"), 60) or "Commuter"
+    message = clean_text(request.form.get("message"), 500)
+    try:
+        rating = max(1, min(5, int(request.form.get("rating", 5))))
+    except (TypeError, ValueError):
+        rating = 5
+
+    next_path = clean_text(request.form.get("next_path"), 200)
+    prefix = request.script_root
+    target = url_for("public.index")
+    if next_path.startswith("/") and not next_path.startswith("//"):
+        target = (prefix + next_path) if (prefix and not next_path.startswith(prefix + "/") and next_path != prefix) else next_path
+
+    if len(message) < 5:
+        flash("Please enter at least 5 characters of feedback.", "warning")
+        return redirect(target)
+
+    db.execute("INSERT INTO site_feedback (name, rating, message) VALUES (?, ?, ?)", (name, rating, message))
+    db.commit()
+    flash("Thank you! Your feedback has been saved.", "success")
+    return redirect(target)

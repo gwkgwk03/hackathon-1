@@ -5,7 +5,7 @@ from urllib.error import URLError
 from urllib.parse import urljoin
 from urllib.request import urlopen
 
-from flask import Blueprint, g, jsonify, render_template
+from flask import Blueprint, flash, g, jsonify, redirect, render_template, request, url_for
 
 from database import get_db
 
@@ -84,3 +84,49 @@ def services_status():
             "campusfix": _check_bound_service("CAMPUSFIX_SERVICE_URL", "/campusfix/"),
         }
     )
+
+
+@hub_bp.route("/feedback", methods=["POST"])
+def site_feedback():
+    """Store general visitor/campus feedback submitted from the bottom site widget."""
+    db = get_db()
+    db.execute(
+        """
+        CREATE TABLE IF NOT EXISTS site_feedback (
+            feedback_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL DEFAULT 'Campus Visitor',
+            module TEXT NOT NULL DEFAULT 'General',
+            rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+            message TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+        """
+    )
+
+    default_name = g.user["name"] if g.user else "Campus Visitor"
+    name = (request.form.get("name") or "").strip()[:60] or default_name
+    module = (request.form.get("module") or "General").strip()[:40]
+    if module not in {"General", "CampusFix", "CampusBus Kerala", "Campus Skill Exchange"}:
+        module = "General"
+
+    try:
+        rating = int(request.form.get("rating", 5))
+    except (TypeError, ValueError):
+        rating = 5
+    rating = max(1, min(5, rating))
+
+    message = (request.form.get("message") or "").strip()[:500]
+    next_path = (request.form.get("next_path") or "").strip()
+    target = next_path if next_path.startswith("/") and not next_path.startswith("//") else url_for("hub.index")
+
+    if len(message) < 5:
+        flash("Please enter at least 5 characters of feedback.", "warning")
+        return redirect(target)
+
+    db.execute(
+        "INSERT INTO site_feedback (name, module, rating, message) VALUES (?, ?, ?, ?)",
+        (name, module, rating, message),
+    )
+    db.commit()
+    flash("Thank you! Your site feedback has been recorded.", "success")
+    return redirect(target)

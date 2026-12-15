@@ -554,6 +554,44 @@ def create_app(test_config: dict | None = None) -> Flask:
         flash(f"Complaint {reference_id} updated.", "success")
         return redirect(url_for("complaint_detail", reference_id=reference_id))
 
+    @app.route("/feedback", methods=["POST"])
+    def site_feedback():
+        """Store visitor/user feedback submitted from the bottom site form."""
+        db = get_db()
+        db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS site_feedback (
+                feedback_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL DEFAULT 'Campus User',
+                rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+                message TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT (datetime('now'))
+            )
+            """
+        )
+        default_name = g.user["name"] if g.user else "Campus User"
+        name = _clean(request.form.get("name"), 60) or default_name
+        message = _clean(request.form.get("message"), 500)
+        try:
+            rating = max(1, min(5, int(request.form.get("rating", 5))))
+        except (TypeError, ValueError):
+            rating = 5
+
+        next_path = _clean(request.form.get("next_path"), 200)
+        prefix = request.script_root
+        target = url_for("dashboard") if g.user else url_for("login")
+        if next_path.startswith("/") and not next_path.startswith("//"):
+            target = (prefix + next_path) if (prefix and not next_path.startswith(prefix + "/") and next_path != prefix) else next_path
+
+        if len(message) < 5:
+            flash("Please enter at least 5 characters of feedback.", "warning")
+            return redirect(target)
+
+        db.execute("INSERT INTO site_feedback (name, rating, message) VALUES (?, ?, ?)", (name, rating, message))
+        db.commit()
+        flash("Thank you! Your feedback has been saved.", "success")
+        return redirect(target)
+
     @app.errorhandler(400)
     def bad_request(err):
         return render_template("error.html", code=400, title="Bad Request", message=str(err.description)), 400
