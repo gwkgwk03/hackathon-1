@@ -3,171 +3,133 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CampusOne — Holiday Edition Common Portal</title>
+  <title>CampusOne — Full Christmas Edition Common Portal</title>
   <style>
     :root {
-      --bg: #faf8f5;
-      --surface: #ffffff;
+      --bg-deep: #06281e;
+      --surface: rgba(255, 253, 249, 0.96);
       --text: #16181d;
       --muted: #4b5563;
-      --border: #e5dfd5;
+      --border: #e6dccb;
+      --gold-border: rgba(252, 211, 77, 0.45);
       --pine: #0f4c3a;
-      --pine-dark: #093528;
-      --pine-soft: #ecfdf5;
       --crimson: #991b1b;
-      --crimson-dark: #7f1d1d;
-      --crimson-soft: #fef2f2;
       --gold: #b45309;
-      --gold-soft: #fffbeb;
-      --radius: 14px;
-      --shadow: 0 10px 26px -12px rgba(15, 76, 58, 0.14);
+      --radius: 16px;
+      --shadow: 0 18px 42px -14px rgba(0, 0, 0, 0.45);
     }
     *, *::before, *::after { box-sizing: border-box; }
+    @keyframes snowDrift {
+      0% { background-position: 0 0, 0 0, 0 0; }
+      100% { background-position: 0 320px, 60px 240px, -40px 180px; }
+    }
     body {
       margin: 0;
       font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
-      background-color: var(--bg);
+      background-color: var(--bg-deep);
       background-image:
-        radial-gradient(circle at 10% 8%, rgba(15, 76, 58, 0.05), transparent 36%),
-        radial-gradient(circle at 90% 10%, rgba(153, 27, 27, 0.05), transparent 36%);
-      color: var(--text);
+        radial-gradient(circle at 18% 15%, rgba(252, 211, 77, 0.14), transparent 36%),
+        radial-gradient(circle at 82% 20%, rgba(185, 28, 28, 0.34), transparent 42%),
+        radial-gradient(circle at 50% 85%, rgba(20, 83, 45, 0.45), transparent 55%),
+        linear-gradient(155deg, #041d15 0%, #0b3b2d 44%, #182e25 70%, #3b0d14 100%);
+      background-attachment: fixed;
+      color: #ffffff;
       line-height: 1.58;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      position: relative;
     }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 10% 15%, rgba(255, 255, 255, 0.55) 50%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 32% 48%, rgba(254, 243, 199, 0.45) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 58% 22%, rgba(255, 255, 255, 0.5) 50%, transparent 100%),
+        radial-gradient(2px 2px at 78% 64%, rgba(255, 255, 255, 0.48) 50%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 90% 35%, rgba(254, 243, 199, 0.42) 50%, transparent 100%);
+      background-size: 320px 320px, 240px 240px, 180px 180px;
+      animation: snowDrift 24s linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
     a { color: var(--pine); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    :focus-visible { outline: 3px solid #d97706; outline-offset: 2px; }
-    .ribbon {
-      height: 4px;
-      background: linear-gradient(90deg, var(--pine) 0%, #d97706 50%, var(--crimson) 100%);
-    }
-    .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 1rem; }
+    :focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+    .ribbon { height: 4px; background: linear-gradient(90deg, #10b981 0%, #fbbf24 50%, #ef4444 100%); position: relative; z-index: 10; }
+    .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 1rem; position: relative; z-index: 1; }
     header {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
+      background: rgba(6, 36, 27, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--gold-border);
       padding: 0.9rem 0;
     }
-    .header-inner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-    }
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.6rem;
-      font-weight: 700;
-      font-size: 1.2rem;
-      color: var(--text);
-    }
+    .header-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
+    .brand { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: 1.2rem; color: #ffffff; }
     .brand-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 2.1rem;
-      height: 2.1rem;
-      border-radius: 9px;
-      background: linear-gradient(135deg, var(--pine), var(--crimson));
-      border: 1px solid rgba(217, 119, 6, 0.45);
-      color: #ffffff;
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 2.15rem; height: 2.15rem; border-radius: 10px;
+      background: linear-gradient(135deg, #b91c1c, #d97706);
+      border: 1px solid rgba(254, 243, 199, 0.6); color: #ffffff;
     }
-    main { flex: 1; padding: 1.85rem 0 3rem; }
+    main { flex: 1; padding: 2rem 0 3.25rem; }
     .hero {
-      position: relative;
-      overflow: hidden;
-      background: linear-gradient(135deg, #0b3b2d 0%, #14532d 55%, #7f1d1d 100%);
+      background: linear-gradient(135deg, rgba(15, 76, 58, 0.82) 0%, rgba(127, 29, 29, 0.86) 100%);
+      backdrop-filter: blur(12px);
       color: #ffffff;
-      border: 1px solid rgba(253, 230, 138, 0.35);
-      border-radius: 18px;
-      padding: 2rem 1.8rem;
-      margin-bottom: 1.5rem;
-      box-shadow: 0 18px 40px -18px rgba(15, 76, 58, 0.45);
+      border: 1px solid rgba(252, 211, 77, 0.5);
+      border-radius: 20px;
+      padding: 2.2rem 1.9rem;
+      margin-bottom: 1.65rem;
+      box-shadow: var(--shadow);
     }
-    .hero::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image:
-        radial-gradient(2px 2px at 14% 22%, rgba(255, 255, 255, 0.65) 50%, transparent 100%),
-        radial-gradient(2.5px 2.5px at 36% 72%, rgba(253, 230, 138, 0.6) 50%, transparent 100%),
-        radial-gradient(2px 2px at 56% 28%, rgba(255, 255, 255, 0.55) 50%, transparent 100%),
-        radial-gradient(3px 3px at 78% 70%, rgba(255, 255, 255, 0.5) 50%, transparent 100%),
-        radial-gradient(2px 2px at 90% 25%, rgba(253, 230, 138, 0.65) 50%, transparent 100%);
-      pointer-events: none;
-    }
-    .hero-inner { position: relative; z-index: 1; }
     .hero-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(253, 230, 138, 0.55);
-      color: #fef3c7;
-      padding: 0.25rem 0.75rem;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: rgba(254, 243, 199, 0.16);
+      border: 1px solid rgba(253, 230, 138, 0.65);
+      color: #fef3c7; padding: 0.28rem 0.8rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
     }
     .card {
       background: var(--surface);
-      border: 1px solid var(--border);
+      color: var(--text);
+      border: 1px solid var(--gold-border);
       border-radius: var(--radius);
-      padding: 1.35rem;
+      padding: 1.4rem;
       box-shadow: var(--shadow);
       transition: transform 0.18s ease;
     }
-    article.card:hover { transform: translateY(-2px); }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1.25rem;
-      margin-bottom: 1.5rem;
-    }
-    .badge {
-      display: inline-block;
-      padding: 0.22rem 0.65rem;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      border: 1px solid transparent;
-    }
-    .badge-pine { background: var(--pine-soft); color: var(--pine); border-color: #a7f3d0; }
-    .badge-crimson { background: var(--crimson-soft); color: var(--crimson); border-color: #fecaca; }
-    .badge-gold { background: var(--gold-soft); color: #92400e; border-color: #fde68a; }
+    article.card:hover { transform: translateY(-3px); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem; }
+    .badge { display: inline-block; padding: 0.22rem 0.65rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; border: 1px solid transparent; }
+    .badge-pine { background: #ecfdf5; color: var(--pine); border-color: #a7f3d0; }
+    .badge-crimson { background: #fef2f2; color: var(--crimson); border-color: #fecaca; }
+    .badge-gold { background: #fffbeb; color: #92400e; border-color: #fde68a; }
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0.55rem 1rem;
-      border-radius: 9px;
-      font-weight: 600;
-      font-size: 0.92rem;
-      border: 1px solid transparent;
-      cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 0.58rem 1.05rem; border-radius: 10px; font-weight: 600; font-size: 0.92rem;
+      border: 1px solid transparent; cursor: pointer;
     }
     .btn:hover { text-decoration: none; }
     .btn-pine { background: var(--pine); color: #ffffff; }
     .btn-crimson { background: var(--crimson); color: #ffffff; }
-    .btn-gold { background: linear-gradient(135deg, #d97706, #b45309); color: #ffffff; }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #b45309); color: #ffffff; border-color: rgba(254, 243, 199, 0.5); }
     .btn-secondary { background: #ffffff; color: var(--text); border-color: var(--border); }
     .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
-    code { background: #f5f2ec; padding: 0.12rem 0.38rem; border-radius: 5px; font-size: 0.88em; }
+    code { background: #f5f0e6; padding: 0.12rem 0.38rem; border-radius: 5px; font-size: 0.88em; color: var(--text); }
     ul { padding-left: 1.15rem; color: var(--muted); font-size: 0.92rem; }
     footer {
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      padding: 1rem 0;
+      background: rgba(6, 36, 27, 0.9);
+      border-top: 1px solid var(--gold-border);
+      padding: 1.15rem 0;
       font-size: 0.86rem;
-      color: var(--muted);
+      color: rgba(255, 248, 235, 0.86);
+      position: relative;
+      z-index: 1;
     }
-    @media (max-width: 840px) {
-      .grid-3 { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 840px) { .grid-3 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -181,26 +143,24 @@
         <span>CampusOne — Holiday Edition</span>
       </div>
       <div class="actions" style="margin-top:0;">
-        <a class="btn btn-pine" data-service="app" href="/">Open Unified Portal</a>
+        <a class="btn btn-gold" data-service="app" href="/">Open Unified Portal</a>
       </div>
     </div>
   </header>
 
   <main class="container">
     <section class="hero">
-      <div class="hero-inner">
-        <span class="hero-pill">Winter &amp; Christmas Edition 2026 · Common Campus Portal</span>
-        <h1 style="margin:0.55rem 0 0.4rem;">Solving Everyday Campus Problems Together</h1>
-        <p style="margin:0; max-width:780px; color:rgba(255,255,255,0.9);">
-          Choose either the <strong>Unified CampusOne App</strong> (all three modules in one login)
-          or open each <strong>Standalone Project</strong> directly on its mounted path.
-        </p>
-        <div class="actions">
-          <a class="btn btn-gold" data-service="app" href="/">Unified CampusOne</a>
-          <a class="btn btn-secondary" data-service="campusfix" href="/campusfix/">CampusFix</a>
-          <a class="btn btn-secondary" data-service="campusbus" href="/campusbus-kerala/">CampusBus Kerala</a>
-          <a class="btn btn-secondary" data-service="skills" href="/campus-skill-exchange/">Skill Exchange</a>
-        </div>
+      <span class="hero-pill">Winter &amp; Christmas Edition 2026 · Full Background Theme</span>
+      <h1 style="margin:0.55rem 0 0.4rem;">Solving Everyday Campus Problems Together</h1>
+      <p style="margin:0; max-width:780px; color:rgba(255,250,240,0.92);">
+        Choose either the <strong>Unified CampusOne App</strong> (all three modules in one login)
+        or open each <strong>Standalone Project</strong> directly on its mounted path.
+      </p>
+      <div class="actions">
+        <a class="btn btn-gold" data-service="app" href="/">Unified CampusOne</a>
+        <a class="btn btn-secondary" data-service="campusfix" href="/campusfix/">CampusFix</a>
+        <a class="btn btn-secondary" data-service="campusbus" href="/campusbus-kerala/">CampusBus Kerala</a>
+        <a class="btn btn-secondary" data-service="skills" href="/campus-skill-exchange/">Skill Exchange</a>
       </div>
     </section>
 
@@ -260,7 +220,7 @@
     <div class="card">
       <h2 style="margin-top:0;">How to Start Locally in One Command</h2>
       <p>Run the launcher script from the project folder in PowerShell:</p>
-      <pre style="background:#f5f2ec; padding:0.75rem 1rem; border-radius:8px; overflow-x:auto;"><code>.\start_all.ps1</code></pre>
+      <pre style="background:#f5f0e6; padding:0.75rem 1rem; border-radius:8px; overflow-x:auto;"><code>.\start_all.ps1</code></pre>
       <p style="margin-bottom:0; color:var(--muted);">
         Starts the unified hub on <code>:5000</code> alongside CampusBus Kerala (<code>:5001</code>),
         Campus Skill Exchange (<code>:5002</code>), and CampusFix (<code>:5003</code>).
