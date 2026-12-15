@@ -20,7 +20,7 @@
         Menu
       </button>
 
-      <div id="nav-collapse" class="nav-collapse" style="display:flex; align-items:center; justify-content:space-between; flex:1; gap:1rem; flex-wrap:wrap;">
+      <div id="nav-collapse" class="nav-collapse">
         <nav class="nav-links" aria-label="Main navigation">
           <a class="nav-link {% if request.endpoint == 'public.index' %}active{% endif %}" href="{{ url_for('public.index') }}">Home</a>
           <a class="nav-link {% if request.endpoint == 'public.results' %}active{% endif %}" href="{{ url_for('public.results') }}">All Routes</a>

@@ -19,6 +19,8 @@
       --shadow: 0 18px 42px -14px rgba(0, 0, 0, 0.45);
     }
     *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    code, pre { overflow-wrap: anywhere; word-break: break-word; }
     @keyframes snowDrift {
       0% { background-position: 0 0, 0 0, 0 0; }
       100% { background-position: 0 320px, 60px 240px, -40px 180px; }
@@ -103,6 +105,7 @@
     }
     article.card:hover { transform: translateY(-3px); }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem; }
+    .grid-3 > * { min-width: 0; }
     .badge { display: inline-block; padding: 0.22rem 0.65rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; border: 1px solid transparent; }
     .badge-pine { background: #ecfdf5; color: var(--pine); border-color: #a7f3d0; }
     .badge-crimson { background: #fef2f2; color: var(--crimson); border-color: #fecaca; }
@@ -129,7 +132,21 @@
       position: relative;
       z-index: 1;
     }
-    @media (max-width: 840px) { .grid-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 1024px) {
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 768px) {
+      .grid-3 { grid-template-columns: 1fr; }
+      main { padding: 1.35rem 0 2.5rem; }
+      .hero { padding: 1.45rem 1.15rem; }
+      .hero h1 { font-size: clamp(1.4rem, 5.4vw, 1.95rem); }
+      .card { padding: 1.1rem; }
+      .btn { min-height: 44px; }
+      input, select { font-size: 16px !important; min-height: 44px; }
+    }
+    @media (max-width: 520px) {
+      .actions > .btn { width: 100%; }
+    }
   </style>
 </head>
 <body>

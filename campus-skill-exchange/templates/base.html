@@ -21,7 +21,7 @@
         Menu
       </button>
 
-      <div id="nav-collapse" class="nav-collapse" style="display:flex; align-items:center; justify-content:space-between; flex:1; gap:1rem; flex-wrap:wrap;">
+      <div id="nav-collapse" class="nav-collapse">
         <nav class="nav-links" aria-label="Main navigation">
           <a class="nav-link {% if request.endpoint == 'explore' %}active{% endif %}" href="{{ url_for('explore') }}">Explore</a>
           <a class="nav-link {% if request.endpoint == 'profile_editor' %}active{% endif %}" href="{{ url_for('profile_editor') }}">My Profile</a>
